@@ -9,6 +9,7 @@ from extract_utils.fixups_blob import (
     blob_fixups_user_type,
 )
 from extract_utils.fixups_lib import (
+    lib_fixup_remove,
     lib_fixups,
     lib_fixups_user_type,
 )
@@ -32,12 +33,58 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
     (
-        'vendor.qti.diaghal@1.0',
+        # Generated from proprietary-files.txt (all MODULE_SUFFIX entries): re-derive whenever that file changes — a dependency rewritten to a nonexistent module fails the build.
         'vendor.qti.diaghal-V1-ndk',
+        'vendor.qti.diaghal@1.0',
+        'vendor.qti.hardware.data.iwlan@1.0',
+        'vendor.qti.hardware.data.iwlan@1.1',
+        'vendor.qti.hardware.data.iwlandata-V1-ndk',
     ): lib_fixup_vendor_suffix,
+        (
+        # Only names with no module of their own: rewriting to a nonexistent module fails the build, and removing an existing one makes check_elf_file reject the blob (DT_NEEDED not in shared_libs). Re-derive against Android.bp/module-info.json when either changes.
+        'vendor.qti.hardware.radio.qtiradio@1.1',
+        'vendor.qti.hardware.radio.qtiradio@1.2',
+        'vendor.qti.hardware.radio.qtiradio@1.3',
+        'vendor.qti.hardware.radio.qtiradio@1.4',
+        'vendor.qti.hardware.radio.qtiradio@1.5',
+        'vendor.qti.hardware.radio.qtiradio@1.6',
+    ): lib_fixup_remove,
 }
 
+def disable_qcril_poweron_opt(ctx, file, file_path, *args, **kwargs):
+    """Keep inbound SMS flowing instead of buffering it in the modem.
+
+    qcril_sms_mt_sms_ind_hdlr gates MT SMS delivery on atel_ui_status, which only
+    the QTI OEM hook QCRIL_EVT_HOOK_SET_ATEL_UI_STATUS raises -- NothingOS calls it,
+    LineageOS does not, and while power optimisation is on the messages sit in the
+    modem. The flag is read from the DB by qcril_config_get(), not from the
+    identically named Android property: that one read 0 while the flag read 1, and
+    setting it to 0 also broke 10-digit dialling. VALUE overrides DEF_VAL, so both
+    are set.
+    """
+    import sqlite3
+
+    prop = 'persist.vendor.radio.poweron_opt'
+    con = sqlite3.connect(file_path)
+    try:
+        cur = con.execute(
+            'UPDATE qcril_properties_table SET def_val = ?, value = ? WHERE property = ?',
+            ('0', '0', prop))
+        if cur.rowcount != 1:
+            # Loud but not fatal: a schema change must not break every build, and a silently skipped fixup costs inbound SMS with no sign.
+            print(f'{file}: expected 1 row for {prop}, updated {cur.rowcount}; '
+                  'the qcril property table changed, re-check this fixup.')
+        con.commit()
+    finally:
+        con.close()
+
+
 blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/qcril_database/qcrilNr.db': blob_fixup()
+        .call(disable_qcril_poweron_opt, need_tmp_dir=False),
+    # Stock rc declares the charger service with no user; host_init_verifier rejects it ("would have been root") — set the implied user.
+    'vendor/etc/init/hw/init.nt_product.rc': blob_fixup()
+        .regex_replace(r'(service vendor\.charge-default-poweroff [^\n]*\n)', r'\1    user system\n'),
     (
         'vendor/bin/hw/android.hardware.security.keymint-service-spu-qti',
         'vendor/lib64/libspukeymint.so',
@@ -127,6 +174,8 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.hardware.bluetooth.audio-impl.so', 'android.hardware.bluetooth.audio-impl_prebuilt.so')
         .replace_needed('libaudio_aidl_conversion_common_ndk.so', 'libaudio_aidl_conversion_common_ndk_prebuilt.so')
         .replace_needed('libbluetooth_audio_session_aidl.so', 'libbluetooth_audio_session_aidl_prebuilt.so'),
+    'vendor/lib64/libextensionpluginmodule.so' :blob_fixup()
+        .remove_needed('android.hardware.graphics.allocator-V1-ndk.so'),
     'vendor/etc/init/vendor.qti.media.c2@1.0-service.rc': blob_fixup()
         .regex_replace(r'writepid\s+/dev/cpuset/foreground/tasks', 'task_profiles ProcessCapacityHigh HighPerformance'),
 }  # fmt: skip
@@ -137,7 +186,8 @@ module = ExtractUtilsModule(
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
-    add_firmware_proprietary_file=True,
+    # Firmware must stay out of the OTA payload: builds carrying it never reached the logo.
+    add_firmware_proprietary_file=False,
 )
 
 if __name__ == '__main__':

@@ -31,29 +31,48 @@ AB_OTA_PARTITIONS += \
 # API
 BOARD_SHIPPING_API_LEVEL := 202404
 
-# AVB
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
+# adb stays enabled on userdebug: logcat is the only window onto first-stage failure.
+# No WITH_ADB_INSECURE: ro.adb.secure=1, ro.debuggable=0 (LineageOS default).
 
-BOARD_AVB_BOOT_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
+# AVB: no --flags 3 (that disabled verity/verification); chain enforced, signed
+# with the project avb key (below).
+
+# Signing keys live in vendor/lineage-priv (outside repos); AOSP test-key fallback keeps a keyless checkout building.
+FROGGERPRO_AVB_KEY := $(strip $(wildcard vendor/lineage-priv/keys/avb.pem))
+ifeq ($(FROGGERPRO_AVB_KEY),)
+$(warning FroggerPro: vendor/lineage-priv/keys/avb.pem missing, falling back to AOSP test key -- do not ship this image)
+FROGGERPRO_AVB_KEY := external/avb/test/data/testkey_rsa4096.pem
+endif
+
+BOARD_AVB_ENABLE := true
+BOARD_AVB_KEY_PATH := $(FROGGERPRO_AVB_KEY)
+BOARD_AVB_ALGORITHM := SHA256_RSA4096
+# Main vbmeta rollback index = stock value (avbtool info_image). Unset, AOSP uses the SPL timestamp, advancing ARB past stock and burning the return-to-stock path once locked.
+BOARD_AVB_ROLLBACK_INDEX := 0
+
+BOARD_AVB_BOOT_KEY_PATH := $(FROGGERPRO_AVB_KEY)
 BOARD_AVB_BOOT_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_BOOT_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+# Rollback indices read from dumped vbmeta*.img; they must never advance past stock or stock-image flashes are refused (PLATFORM_SECURITY_PATCH_TIMESTAMP overshoots).
+BOARD_AVB_BOOT_ROLLBACK_INDEX := 1775347200
 BOARD_AVB_BOOT_ROLLBACK_INDEX_LOCATION := 3
 
-BOARD_AVB_RECOVERY_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
+BOARD_AVB_RECOVERY_KEY_PATH := $(FROGGERPRO_AVB_KEY)
 BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_RECOVERY_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 1
 BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
 
 BOARD_AVB_VBMETA_SYSTEM := pvmfw product system system_ext
-BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
+# pvmfw is a built image (PRODUCT_BUILD_PVMFW_IMAGE), so list it directly as a vbmeta_system input; not a stock GPT entry — size matches the 1 MiB stock image.
+BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := $(FROGGERPRO_AVB_KEY)
 BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 1782864000
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 
+
 BOARD_AVB_VBMETA_VENDOR := odm system_dlkm vendor vendor_dlkm
-BOARD_AVB_VBMETA_VENDOR_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
+BOARD_AVB_VBMETA_VENDOR_KEY_PATH := $(FROGGERPRO_AVB_KEY)
 BOARD_AVB_VBMETA_VENDOR_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX := 1775347200
 BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION := 4
 
 BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
@@ -63,6 +82,10 @@ TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a-dotprod
 TARGET_CPU_ABI := arm64-v8a
 TARGET_CPU_VARIANT := generic
+# Only TARGET_CPU_VARIANT_RUNTIME survives: config.mk recomputes DEX2OAT_TARGET_CPU_VARIANT_RUNTIME from it; setting that one or system.prop does not work.
+TARGET_CPU_VARIANT_RUNTIME := kryo300
+DEX2OAT_TARGET_INSTRUCTION_SET_FEATURES := default
+
 
 # Audio
 AUDIO_FEATURE_ENABLED_DLKM := true
@@ -171,11 +194,18 @@ BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
 SYSTEM_KERNEL_MODULES := $(BOARD_SYSTEM_KERNEL_MODULES_LOAD)
 
 # Partitions
-BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_dlkm system_ext vendor vendor_dlkm
-BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 9659482112 # BOARD_SUPER_PARTITION_SIZE - 4MiB
-BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
+# Stock super group name is "default"; config.mk upper-cases it to find BOARD_<GROUP>_PARTITION_LIST/SIZE.
+# 4,829,184,000/slot is the device's own super-metadata limit (lpdump) — per-slot content must fit, so whisper models stay out.
+BOARD_DEFAULT_PARTITION_LIST := odm product system system_dlkm system_ext vendor vendor_dlkm
+BOARD_DEFAULT_SIZE := 4829184000 # device super group max, read with lpdump
+BOARD_SUPER_PARTITION_GROUPS := default
 BOARD_SUPER_PARTITION_SIZE := 9663676416
 
+# Retrofit flags (kept commented out) inject androidboot.super_partition=super; super is a real partition here, so first-stage init polls a nonexistent super_a and shuts down at ~29s. Keep them out.
+
+# PRODUCT_RETROFIT_DYNAMIC_PARTITIONS rejected by config.mk:911 at shipping API 36; lowering the API collides vendorcompat modules. Super image is built by a local lpmake script.
+
+# Booting stock super uses retrofit geometry (one "default" group, two metadata slots); build_super_image.py only produces that with dynamic_partition_retrofit=true.
 BOARD_BOOTIMAGE_PARTITION_SIZE := 0x6000000
 BOARD_DTBOIMG_PARTITION_SIZE := 0x3200000
 BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 32)
@@ -221,6 +251,15 @@ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/public
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
+# usb_charger_en is the ADSP charger-input switch (0 suspend / 1 resume). Threshold nodes unused: stopping via them needs a replug to resume.
+$(call soong_config_set,lineage_health,charging_control_charging_path,/proc/charger/usb_charger_en)
+$(call soong_config_set,lineage_health,charging_control_charging_enabled,1)
+$(call soong_config_set,lineage_health,charging_control_charging_disabled,0)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_toggle,true)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_limit,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_deadline,false)
+
 # VINTF
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     $(DEVICE_PATH)/vintf/framework_matrix_nothing.xml \
@@ -230,6 +269,14 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
 DEVICE_MANIFEST_FILE += \
     $(DEVICE_PATH)/vintf/manifest.xml \
     $(AUDIO_HAL_DIR)/configs/sun/manifest_audio_qti_services.xml
+
+# manifest_dedup.xml restores ~70 HAL declarations; without a device-manifest entry each HAL aborts in AIBinder_markVintfStability and boot hangs at the logo.
+# The old Conflicting FqInstance came from the same fragments also installed as files (now commented out in proprietary-files.txt).
+DEVICE_MANIFEST_FILE += \
+    $(DEVICE_PATH)/vintf/manifest_dedup.xml
+
+# DEVICE_MANIFEST_FILE is the only supported route for VINTF fragments; PRODUCT_COPY_FILES is rejected for VINTF metadata (build/make/core/Makefile:148).
+include $(DEVICE_PATH)/vintf/vintf_fragments.mk
 
 ODM_MANIFEST_FILES += $(DEVICE_PATH)/vintf/manifest_FroggerPro.xml    
 ODM_MANIFEST_SKUS += JPN
@@ -253,3 +300,13 @@ WIFI_HIDL_FEATURE_AWARE := true
 WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
+
+# Kernel from source: the prebuilt-kernel route fails in hardware/qcom-caf/sm8750 (linux/qti-smmu-proxy.h comes from the securemsm-kernel external module).
+TARGET_KERNEL_VERSION := 6.6
+
+# Headers come from $(TARGET_KERNEL_SOURCE) via make headers_install; that branch wins whenever the Makefile exists — no prebuilt headers needed.
+
+# Module sources come from kernel + external modules, not prebuilt/modules; upstream already wires BOARD_*_KERNEL_MODULES_LOAD to this tree's files.
+
+# Blobs install via PRODUCT_COPY_FILES, which AOSP rejects for ELF; this switch exists for device trees that do so (board_config.mk:179). Soong prebuilts are the long-term fix.
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true

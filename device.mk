@@ -5,9 +5,19 @@
 
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 $(call inherit-product, vendor/nothing/FroggerPro/FroggerPro-vendor.mk)
+# Vendor variants of the same modules, built with the .vendor suffix so they land in vendor.
+$(call inherit-product-if-exists, vendor/nothing/FroggerPro/extra_vendor_variant.mk)
+
+# extra_vendor_fill*.mk deliberately not inherited: 1,030 copies + 61 modules stops at the logo (same copies with 0 modules boots).
+# PRODUCT_PACKAGES module names make Soong rebuild from source instead of shipping vendor binaries.
+
+# Display/GPU stack from stock blobs: with no copy rules the image carries the source stack, whose libsdmcore aborts the composer and takes SF down. prefer:true prebuilt avoids the duplicate-output clash.
+$(call inherit-product-if-exists, vendor/nothing/FroggerPro/display_prebuilts.mk)
+# Face HAL reads /vendor/etc/license.lic directly and fails registration without it.
+# Top-level Adreno symlink rules live in Android.mk ($(TARGET_OUT_VENDOR) undefined during product-mk parse).
 
 # A/B
-$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
+# Virtual A/B deliberately off: stock/booting images carry metadata 10.0, two slots, no virtual_ab_device flag; vabc_features.mk produces 10.2/3 slots + the flag, which the bootloader rejects.
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
@@ -25,23 +35,21 @@ PRODUCT_PACKAGES += \
     checkpoint_gc \
     otapreopt_script
 
-PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
+# No PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD: the setting only applies to virtual A/B.
 
 # API
 PRODUCT_SHIPPING_API_LEVEL := 36
-
-# ART
-PRODUCT_ENABLE_UFFD_GC := true
+# Do not remove: drives hardware/lineage/compat vendorcompat module names; without it soong fails with "module already defined".
 
 # Adreno
 PRODUCT_COPY_FILES += \
+    device/nothing/FroggerPro/config/apns-conf.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/apns-conf.xml \
     frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml \
     frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute-0.xml \
+    device/nothing/FroggerPro/camera/morpho_eis_cfg.json:$(TARGET_COPY_OUT_VENDOR)/etc/camera/morpho_eis_cfg.json \
     frameworks/native/data/etc/android.hardware.vulkan.level-1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level-1.xml \
     frameworks/native/data/etc/android.hardware.vulkan.version-1_1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version-1_1.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.version-1_3.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version-1_3.xml \
-    frameworks/native/data/etc/android.software.opengles.deqp.level-2023-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.opengles.deqp.level.xml \
-    frameworks/native/data/etc/android.software.vulkan.deqp.level-2023-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.vulkan.deqp.level.xml
+    frameworks/native/data/etc/android.hardware.vulkan.version-1_3.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version-1_3.xml
 
 # Audio
 PRODUCT_PACKAGES += \
@@ -70,6 +78,7 @@ AUDIO_HAL_DIR := hardware/qcom-caf/sm8750/audio/primary-hal
 CONFIG_HAL_SRC_DIR := $(AUDIO_HAL_DIR)/configs/sun
 CONFIG_PAL_SRC_DIR := $(AUDIO_HAL_DIR)/../pal/configs/sun
 
+# Ship both stock audio_policy_configuration.xml files: the full /vendor/etc one xi:includes default_volume_tables.xml; installing only the 9,999-byte SKU file zeroes every stream's max volume.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/conf/audio/audio_module_config_primary.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_module_config_primary.xml \
     $(LOCAL_PATH)/conf/audio/mixer_paths_kera_qrd.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_kera/mixer_paths_kera_qrd.xml \
@@ -80,7 +89,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/conf/audio/usecaseKvManager.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usecaseKvManager.xml \
     $(LOCAL_PATH)/conf/audio/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_kera/audio_policy_volumes.xml \
     $(LOCAL_PATH)/conf/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_kera/audio_policy_configuration.xml \
-    $(LOCAL_PATH)/conf/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
+    vendor/nothing/FroggerPro/etc/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
     $(LOCAL_PATH)/conf/audio/audio_effects.conf:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_kera/audio_effects.conf \
     $(LOCAL_PATH)/conf/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_kera/audio_effects.xml \
     $(LOCAL_PATH)/conf/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
@@ -115,6 +124,10 @@ PRODUCT_PACKAGES += \
     android.hardware.bluetooth.audio-impl \
     android.hardware.bluetooth.audio-V4-ndk.vendor
 
+# bluetooth_a2dp_offload_prop is system-typed: declaring it in vendor.prop is dropped by the prop-checker, so A2DP offload never enabled and PAL refused PCM fallback.
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.bluetooth.a2dp_offload.supported=true
+
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml
@@ -124,6 +137,48 @@ PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint-service.nothing
 
 $(call soong_config_set_bool,nothing_fingerprint,use_lhbm,true)
+
+# TARGET_HAS_UDFPS intentionally unset: it gates vendor/addons UdfpsAnimations, a 146 MB assets APK; super headroom is ~2 MB so check_all_partition_sizes fails.
+# shortcut: no udfps animation picker; revisit only if a partition diet frees >150 MB.
+
+# libwfdaac_vendor: install BY MODULE NAME (Soong module with install rule was not in PRODUCT_PACKAGES); a copy rule collides with the module (Makefile:148).
+PRODUCT_PACKAGES += libwfdaac_vendor
+# android.hardware.drm-V1-ndk: install by module name; the staged stock copy would collide (Makefile:148).
+PRODUCT_PACKAGES += android.hardware.drm-V1-ndk.vendor
+# power.stats HAL kept out: Nothing's proprietary HAL reads a downstream-kernel-only sysfs node absent from our kernel -> hourly FATAL -> system_server soft reboot. Restore only with the nt_ stats kernel patch.
+
+# HALs kept out because the 11-01 blob-list rollback dropped their /vendor/bin entries while keeping .rc (declared-but-absent binaries hang boot). Binaries staged under proprietary/.
+PRODUCT_COPY_FILES += \
+    vendor/nothing/FroggerPro/proprietary/vendor/bin/wfdhdcphalservice:$(TARGET_COPY_OUT_VENDOR)/bin/wfdhdcphalservice \
+    vendor/nothing/FroggerPro/proprietary/vendor/bin/wfdvndservice:$(TARGET_COPY_OUT_VENDOR)/bin/wfdvndservice \
+    vendor/nothing/FroggerPro/proprietary/vendor/bin/wifidisplayhalservice:$(TARGET_COPY_OUT_VENDOR)/bin/wifidisplayhalservice
+# wfd trio needs its full DT_NEEDED closure staged (expanded with readelf to fixed point); partial libs CAN-LINK-loop boot at the eye logo.
+PRODUCT_COPY_FILES += \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libFileMux_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libFileMux_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libmmosal_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libmmosal_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libmmrtpdecoder_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libmmrtpdecoder_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libmmrtpencoder_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libmmrtpencoder_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdcodecv4l2_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdcodecv4l2_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdcommonutils_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdcommonutils_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdconfigutils_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdconfigutils_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfddisplayconfig_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfddisplayconfig_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdhdcpcp.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdhdcpcp.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdhdcpservice_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdhdcpservice_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdmminterface_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdmminterface_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdmmservice_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdmmservice_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdmmsrc_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdmmsrc_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdmodulehdcpsession.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdmodulehdcpsession.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdrtsp_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdrtsp_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdsessionmodule.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdsessionmodule.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdsourcesession_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdsourcesession_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdsourcesm_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdsourcesm_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfduibcinterface_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfduibcinterface_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfduibcsink_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfduibcsink_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfduibcsinkinterface_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfduibcsinkinterface_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfduibcsrc_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfduibcsrc_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfduibcsrcinterface_vendor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfduibcsrcinterface_vendor.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/libwfdutils_proprietary.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwfdutils_proprietary.so \
+    vendor/nothing/FroggerPro/proprietary/vendor/lib64/vendor.qti.hardware.wifidisplaysessionl@1.0-halimpl.so:$(TARGET_COPY_OUT_VENDOR)/lib64/vendor.qti.hardware.wifidisplaysessionl@1.0-halimpl.so
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml
@@ -149,7 +204,7 @@ PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey
 
 # Dalvik
-$(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
+$(call inherit-product, frameworks/native/build/phone-xhdpi-8192-dalvik-heap.mk)
 
 # DeviceExtras
 PRODUCT_PACKAGES += \
@@ -186,12 +241,11 @@ $(foreach sku, EEA JPN ROW TUR, \
         frameworks/native/data/etc/android.hardware.telephony.euicc.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(sku)/android.hardware.telephony.euicc.xml))
 
 PRODUCT_PACKAGES += \
-    EuiccPolicy \
     NothingEsimSwitcher
 
 # Fastboot
 PRODUCT_PACKAGES += \
-    fastbootd
+    android.hardware.fastboot-service.example_recovery
 
 # FeliCa
 PRODUCT_PACKAGES += \
@@ -233,12 +287,19 @@ PRODUCT_PACKAGES += \
     ipacm
 
 # Init
+# The fstab must sit under first_stage_ramdisk/ in the vendor ramdisk; otherwise first-stage init cannot find /super and boot stops at the logo with no USB.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/init/fstab.default:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.default
+
 PRODUCT_PACKAGES += \
     fstab.default \
     fstab.default.vendor_ramdisk \
+    fstab.zram.2g \
     fstab.zram.4g \
+    fstab.zram.6g \
     init.class_main.sh \
     init.froggerpro.rc \
+    init.froggerpro.zram.rc \
     init.qcom.early_boot.sh \
     init.qcom.post_boot.sh \
     init.qcom.rc \
@@ -252,16 +313,19 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/conf/keylayout/gpio-keys.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/gpio-keys.kl
 
-# Keymint
-PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.keystore.app_attest_key.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.keystore.app_attest_key.xml \
-    frameworks/native/data/etc/android.software.device_id_attestation.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.device_id_attestation.xml
+# Keymint attestation feature XMLs removed: QCOM TEE returns ATTESTATION_KEYS_NOT_PROVISIONED, so declaring the features is a false CTS claim.
+# shortcut: re-add only if attestation keys ever get provisioned on this tree.
 
 PRODUCT_PACKAGES += \
     android.hardware.hardware_keystore_V3.xml
 
+# Open-source gallery: CTS testViewImageDir/VideoDir need a VIEW handler for
+# content://media URIs; Lineage Gallery (GPL) is in-tree, Calyx ships none.
 PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.default   
+    Gallery
+
+PRODUCT_PACKAGES += \
+    vendor.lineage.health-service.default
 
 # LiveDisplay
 $(call soong_config_set_bool,livedisplay_sdm,enable_dm,false)
@@ -307,12 +371,14 @@ PRODUCT_PACKAGES += \
     FroggerProWifiOverlay
 
 # Page Size
+# Stock vendor blobs are 4 KiB-page built; the 16 KiB prebuilt check would abort on them.
 PRODUCT_CHECK_PREBUILT_MAX_PAGE_SIZE := false
 
 # Partitions
 PRODUCT_BUILD_PVMFW_IMAGE := true
 PRODUCT_BUILD_RECOVERY_IMAGE := true
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
+
 
 PRODUCT_PACKAGES += \
     vendor_bt_firmware_mountpoint \
@@ -351,6 +417,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.se.omapi.uicc.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_JPN/android.hardware.se.omapi.uicc.xml
 
 # Security
+# Security patch values must never go backwards: written into the vendor AVB footer, and a value below the device floor makes the bootloader drop to recovery instead of booting. Moving a value back requires a data reset first.
 BOOT_SECURITY_PATCH := 2026-09-01
 INIT_BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 ODM_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
@@ -378,7 +445,6 @@ $(call soong_config_set,nothing_sensors,tp_single_tap_coords_path,/proc/touchpan
 $(call soong_config_set,nothing_sensors,tp_udfps_path,$(TP_SYSFS_PATH)/fts_fod_pressed)
 
 PRODUCT_PACKAGES += \
-    android.hardware.sensors-service.nothing-multihal \
     sensors.nothing \
     sensors.dynamic_sensor_hal
 
@@ -392,8 +458,9 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
     hardware/google/pixel \
-    hardware/lineage/interfaces/power-libperfmgr \
+    $(if $(wildcard hardware/calyx/interfaces),hardware/calyx,hardware/lineage)/interfaces/power-libperfmgr \
     hardware/qcom-caf/common/libqti-perfd-client \
+    vendor/nothing/FroggerPro \
     vendor/nothing/NanoGlyph \
     packages/apps/HieroGlyph \
     packages/apps/GlyphBridge
@@ -461,8 +528,8 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.verified_boot.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.verified_boot.xml
 
 # Vibrator
-PRODUCT_PACKAGES += \
-    android.hardware.vibrator.service.nothing-rt_ics
+# Uses the vendor blob rather than a same-named source build, which makes init drop every
+# service of that name.
 
 # Wi-Fi
 PRODUCT_COPY_FILES += \
@@ -486,3 +553,201 @@ PRODUCT_PACKAGES += \
     wpa_supplicant \
     wpa_supplicant.conf
 
+
+# Keep logcatd + MTP: an always-on logcat is the only window onto first-stage failures (no USB before the framework); USB debugging stays with developer options.
+
+# ro.config.* is system-typed (systemsound_config_prop); PRODUCT_PROPERTY_OVERRIDES
+# lands in vendor build.prop on A16 and init silently drops it — must go system-side.
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.config.media_vol_steps=25
+
+# AudioService hardcodes music max volume 15 unless ro.config.media_vol_steps is set; 25 restores fine-grained steps for BT absolute volume (AvrcpVolumeManager derives its max from the stream max).
+
+# Nothing Ndot fonts, installed by fonts.mk.
+-include device/nothing/FroggerPro/fonts.mk
+
+# Media profile override, installed by media.mk.
+-include device/nothing/FroggerPro/media.mk
+
+# Vendor task profile overlay, installed by task_profiles.mk.
+-include device/nothing/FroggerPro/task_profiles.mk
+
+# Vendor blobs this tree installs itself, installed by vendor_blobs.mk.
+-include device/nothing/FroggerPro/vendor_blobs.mk
+
+# ODM content ported as copies (FT test config + strongbox VINTF); shipped by the verified-good image.
+$(call inherit-product, vendor/nothing/FroggerPro/odm_content.mk)
+
+# VINTF metadata cannot ship via PRODUCT_COPY_FILES (Makefile:148), so DEVICE_MANIFEST_FILE.
+# Face/facsvc/camera/stability/thermal/vibrator/wifilearner fragments excluded: each either stops at the logo or names a HAL not in the image.
+
+# VINTF for the local vibrator HAL, whose binary is present.
+DEVICE_MANIFEST_FILE += vendor/nothing/FroggerPro/etc/vintf/manifest/android.hardware.vibrator.service.froggerpro-richtap.xml
+
+# These stock HALs call AIBinder_markVintfStability and abort when their fqname is missing from the device manifest (same failure class as sensors).
+DEVICE_MANIFEST_FILE += \
+    vendor/nothing/FroggerPro/etc/vintf/manifest/vendor.qti.hardware.servicetrackeraidl-service.xml \
+    vendor/nothing/FroggerPro/etc/vintf/manifest/vendor.qti.hardware.lights.service.xml \
+    vendor/nothing/FroggerPro/etc/vintf/manifest/android.hardware.biometrics.face-service.noth.xml \
+    vendor/nothing/FroggerPro/etc/vintf/manifest/vendor.noth.hardware.thermal-service.xml \
+    vendor/nothing/FroggerPro/etc/vintf/manifest/vendor.qti.memory.pasrmanager-service.xml \
+    vendor/nothing/FroggerPro/etc/vintf/manifest/android.hardware.drm-service.xml \
+    vendor/nothing/FroggerPro/etc/vintf/manifest/vendor.qti.hardware.wifidisplaysession-service.xml
+
+# pasrmanager is a oneshot service: a refused registration aborts it before init ever marks it restarting, so it won't show in init.svc greps.
+
+# com.nothing.features_vnd.xml ships via FroggerPro-vendor.mk (stock proprietary version).
+
+# Camera V1 AIDL libs the stock vendor ships alongside V2.
+PRODUCT_PACKAGES += \
+    vendor.qti.hardware.camera.aon-V1-ndk \
+    vendor.qti.hardware.camera.offlinecamera-V1-ndk
+
+# Stock system/etc/permissions we lacked
+PRODUCT_COPY_FILES += \
+    device/nothing/FroggerPro/system_permissions/GoogleDocumentsUI_permissions.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/GoogleDocumentsUI_permissions.xml \
+    device/nothing/FroggerPro/system_permissions/GoogleNetworkStack_permissions.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/GoogleNetworkStack_permissions.xml \
+    device/nothing/FroggerPro/system_permissions/com.nothing.appservice.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/com.nothing.appservice.xml \
+    device/nothing/FroggerPro/system_permissions/com.nothing.generateringtoneservice.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/com.nothing.generateringtoneservice.xml \
+    device/nothing/FroggerPro/system_permissions/com.nothing.ntessentialrecorder.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/com.nothing.ntessentialrecorder.xml \
+    device/nothing/FroggerPro/system_permissions/com.nothing.ntessentialspace.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/com.nothing.ntessentialspace.xml \
+    device/nothing/FroggerPro/system_permissions/com.nothing.smartcenter.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/com.nothing.smartcenter.xml \
+    device/nothing/FroggerPro/system_permissions/com.nothing.soundrecorder.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/com.nothing.soundrecorder.xml \
+    device/nothing/FroggerPro/system_permissions/com.nxp.mifare.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/com.nxp.mifare.xml \
+    device/nothing/FroggerPro/system_permissions/privapp-permissions-com.nothing.factorytool.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-com.nothing.factorytool.xml \
+    device/nothing/FroggerPro/system_permissions/privapp-permissions-google-system.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-google-system.xml \
+    device/nothing/FroggerPro/system_permissions/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-qti.xml \
+    device/nothing/FroggerPro/system_permissions/uimremoteclient.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/uimremoteclient.xml \
+    device/nothing/FroggerPro/system_permissions/uimremoteserver.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/uimremoteserver.xml
+
+# Product permission + overlay partition order
+PRODUCT_COPY_FILES += \
+    device/nothing/FroggerPro/product_overlay/partition_order.xml:$(TARGET_COPY_OUT_PRODUCT)/overlay/partition_order.xml
+
+
+# RRO overlays shipped as prebuilt APK modules
+
+
+# RRO overlays -> /product/overlay (prebuilt modules above)
+PRODUCT_PACKAGES += \
+    CIT_FroggerPro \
+    CaptivePortalLoginFrameworkOverlay \
+    CardLib_glyph_13_overlay \
+    CarrierConfigResCommon_Sys \
+    CarrierConfig_Sys_All \
+    CellBroadcastReceiverResCommon_Sys \
+    CellBroadcastService_All \
+    EssentialSpace_All \
+    EssentialSpace_FroggerPro \
+    ExtraDark_EssentialIntelligence \
+    ExtraDark_EssentialRecorder \
+    ExtraDark_EssentialSpace \
+    ExtraDark_HearthStone \
+    ExtraDark_IntentResolver \
+    ExtraDark_Launcher \
+    ExtraDark_NothingAccountOverlay \
+    ExtraDark_NothingSettingsOverlay \
+    ExtraDark_NtThirdParty \
+    ExtraDark_PermissionControllerOverlay \
+    ExtraDark_SettingsIntelligenceOverlay \
+    ExtraDark_SystemUI \
+    ExtraDark_UserGuide \
+    ExtraDark_Wallpaper \
+    ExtraDark_Weather \
+    FrameworksResCommon_Sys \
+    FrameworksResCommon_Sys_FroggerPro \
+    FrameworksResCommon_Sys_FroggerPro_EEA \
+    FrameworksResCommon_Sys_FroggerPro_IND \
+    FrameworksResCommon_Sys_FroggerPro_JPN \
+    FrameworksResCommon_Sys_FroggerPro_ROW \
+    FrameworksResCommon_Sys_FroggerPro_TUR \
+    FrameworksResNonModem_Sys \
+    GmsConfigOverlayADVerifier \
+    GmsConfigOverlayASI \
+    GmsConfigOverlayCommon \
+    GmsConfigOverlayComms \
+    GmsConfigOverlayGSA \
+    GmsConfigOverlayGeotz \
+    GmsConfigOverlayHealthConnect \
+    GmsConfigOverlayODAD \
+    GmsConfigOverlayPersonalSafety \
+    GmsConfigOverlayPhotos \
+    GmsConfigOverlaySearchSelector \
+    GmsConfigOverlayTetheringEntitlement \
+    GoogleDeviceLockControllerOverlay \
+    GoogleDocumentsUIOverlay \
+    GoogleHealthFitnessFrameworkOverlay \
+    GooglePermissionControllerFrameworkOverlay \
+    GooglePermissionControllerOverlay \
+        NcmTetheringResCommonGMS_Sys \
+    NcmTetheringResCommon_Sys \
+    NetworkStack_All \
+    NetworkStack_All_ChinaNw \
+    NtConnectivityOverlay_All \
+    NtGmsConfigOverlaySafetyCenter \
+    NtGmsConfigOverlaySettings \
+    NtGmsConfigOverlaySettingsProvider \
+    NtGmsConfigOverlaySystemUI \
+    NtGmsVBAOverlayRegionALL \
+    NtGmsVBAOverlayRegionEEA \
+    NtGmsVBAOverlayRegionIND \
+    NtGmsVBAOverlayRegionJPN \
+    NtGmsVBAOverlayRegionProEEA \
+    NtGmsVBAOverlayRegionProIND \
+    NtGmsVBAOverlayRegionProJPN \
+    NtGmsVBAOverlayRegionProROW \
+    NtGmsVBAOverlayRegionProTUR \
+    NtGmsVBAOverlayRegionROW \
+    NtGmsVBAOverlayRegionTUR \
+    NtPermissionControllerOverlay \
+    NtPersonalSafetyConfigOverlaySettings \
+    NtThirdParty_All \
+    NtThirdParty_FroggerPro \
+    NtTurboConfigOverlaySettings \
+    SettingsProvider_All \
+    SettingsResCommon_Sys \
+    Settings_All \
+    SystemUIResCommon_Sys \
+    SystemUI_All \
+    TeleService_Overlay_FroggerPro \
+    TelecommResCommon_Sys \
+    WifiResCommonMainline_Sys \
+    WifiResCommon_Sys \
+    aptxalsOverlay
+
+# qti telephony utils permission: AOSP/QTI prebuilt_etc module in vendor/codeaurora/telephony/qti-utils
+PRODUCT_PACKAGES += qti_telephony_utils_prd.xml
+
+# Device-tree permission XMLs not installed by any module
+PRODUCT_COPY_FILES += \
+    device/nothing/FroggerPro/permissions/RemoteSimlock.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/RemoteSimlock.xml \
+    device/nothing/FroggerPro/permissions/RemoteSimlockManager.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/RemoteSimlockManager.xml \
+    device/nothing/FroggerPro/permissions/UimGba.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/UimGba.xml \
+    device/nothing/FroggerPro/permissions/UimGbaManager.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/UimGbaManager.xml \
+    device/nothing/FroggerPro/permissions/UimService.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/UimService.xml \
+    device/nothing/FroggerPro/permissions/privapp-permissions-ANGLE.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-ANGLE.xml \
+    device/nothing/FroggerPro/permissions/privapp-permissions-google-comms-suite.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-google-comms-suite.xml \
+    device/nothing/FroggerPro/permissions/privapp-permissions-google-product.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-google-product.xml \
+    device/nothing/FroggerPro/permissions/telephony_product_privapp-permissions-qti.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/telephony_product_privapp-permissions-qti.xml
+
+# Stock boot jars required on the boot classpath: qcrilmsgtunnel crashes on every RRC report without nt-telephony-interface.
+PRODUCT_BOOT_JARS += \
+    nt-telephony-interface \
+    nt-framework \
+    tcmiface \
+    qcom.fmradio \
+    QPerformance \
+    UxPerformance \
+    WfdCommon
+
+# Force ultrawide sensor mode 1 everywhere: Nothing's chi override applies it only to its own modes; other apps get mode 4, which freezes 1080p60 on the rear camera.
+PRODUCT_VENDOR_PROPERTIES += \
+    vendor.camera.nothing.sensormode=1
+
+# Merged qti-telephony-common jar + FroggerTelephonyComponentFactory (PhoneSwitcher bypass); telephony_injection.xml loads it by path — see frogger-bridge/.
+PRODUCT_COPY_FILES += \
+    vendor/nothing/FroggerPro/proprietary/system_ext/framework/qti-telephony-common-frogger.jar:system_ext/framework/qti-telephony-common-frogger.jar
+
+# volte_available override needed: stock firmware gets it from Google Carrier Services (absent here); without it the framework never enables modem IMS and calls die in CSFB.
+PRODUCT_PRODUCT_PROPERTIES += \
+    persist.dbg.volte_avail_ovr=1

@@ -33,4 +33,12 @@
 
     <!-- The radius of the enrollment progress bar, in DP. -->
     <integer name="config_udfpsEnrollProgressBar" translatable="false">94</integer>
+    <!-- Goodix blob reports non-UDFPS sensor properties, so SetupWizard falls to its front/rear branch and draws the phone back; set true to get the front illustration. -->
+    <bool name="config_is_front_facing_fps">true</bool>
+    <!-- The sensor sits in the lower half of the screen, so the enrolling animation is
+         centred to match. -->
+    <item name="fingerprint_sensor_location_fraction_x" type="fraction">50%</item>
+    <item name="fingerprint_sensor_location_fraction_y" type="fraction">68%</item>
+
 </resources>
+

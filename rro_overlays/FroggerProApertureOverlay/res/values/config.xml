@@ -4,6 +4,9 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Aux cameras enabled: the 2/3/4 lens entries are what create 60 fps options (media profiles declare 60 for those IDs only).
+         Cost per AOSP docs: logical-lens switching is ignored on that side; lenses are selected explicitly. -->
+    <bool name="config_enableAuxCameras">true</bool>
     <!-- An array of triplets made of (camera ID, approximate zoom ratio, exact zoom ratio).
          These values will be added to the lens selector if one or more cameras uses the
          multi-camera API to let the user select which lens to use.
@@ -29,6 +32,10 @@
         <item>0</item> <item>2.0</item> <item>2.0</item>
         <item>0</item> <item>3.5</item> <item>3.5</item>
         <item>0</item> <item>7.0</item> <item>7.0</item>
+        <!-- Front camera zoom presets must be listed here or it has no zoom buttons; entries stay within its 8.0 max digital zoom. -->
+        <item>1</item> <item>1.0</item> <item>1.0</item>
+        <item>1</item> <item>2.0</item> <item>2.0</item>
+        <item>1</item> <item>4.0</item> <item>4.0</item>
     </string-array>
 
     <!-- An array of triplets made of (camera ID, qualities, frame rates).
@@ -56,7 +63,7 @@
                  <item>1</item> <item>sd|hd|fhd</item> <item>60</item>
              </string-array>
     -->
-    <string-array name="config_additionalVideoConfigurations">
-        <item>0</item> <item>fhd</item> <item>-60</item>
-    </string-array>
+    <!-- config_additionalVideoConfigurations intentionally empty: vendor profile has no camera0/1 60 fps entry, and actual stream rate comes from HAL frame-rate tables, not this array. -->
+    <string-array name="config_additionalVideoConfigurations" />
 </resources>
+

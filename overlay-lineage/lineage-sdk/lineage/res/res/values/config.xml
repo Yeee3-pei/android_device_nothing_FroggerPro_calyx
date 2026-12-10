@@ -39,4 +39,8 @@
          For example, a device with Home, Back and Menu keys would set this
          config to 7. -->
     <integer name="config_deviceHardwareWakeKeys">72</integer>
+
+    <!-- No button/keyboard backlight on this device: the lineage-sdk 1.0 default makes PowerManagerService push a BUTTONS light on every screen-on, which the stock QTI lights HAL maps onto the RGB LED (LED stays lit). Keep both at 0. -->
+    <dimen name="config_buttonBrightnessSettingDefaultFloat">0.0</dimen>
+    <dimen name="config_keyboardBrightnessSettingDefaultFloat">0.0</dimen>
 </resources>

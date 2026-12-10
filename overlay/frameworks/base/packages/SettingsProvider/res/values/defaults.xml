@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Reduce blur effects" on by default: blur took the notification shade
+         from 4% to 20% janky frames at 144 Hz. Users can turn blur back on. -->
+    <bool name="def_disable_window_blurs">true</bool>
+</resources>

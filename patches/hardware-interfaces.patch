@@ -1,0 +1,14 @@
+# hardware/interfaces/
+diff --git a/audio/aidl/default/Android.bp b/audio/aidl/default/Android.bp
+index 48c1fefcf5..0948d6dd04 100644
+--- a/audio/aidl/default/Android.bp
++++ b/audio/aidl/default/Android.bp
+@@ -42,6 +42,8 @@ cc_defaults {
+ 
+ cc_library {
+     name: "libaudioserviceexampleimpl",
++    // stock blob installed via the vendor copy rules instead (avoid duplicate target)
++    installable: false,
+     defaults: [
+         "aidlaudioservice_defaults",
+         "latest_android_media_audio_common_types_ndk_shared",

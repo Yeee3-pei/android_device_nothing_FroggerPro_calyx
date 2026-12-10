@@ -1,0 +1,19 @@
+# hardware/libhardware/
+diff --git a/modules/fingerprint/Android.bp b/modules/fingerprint/Android.bp
+index 5c95374b..7306e5bf 100644
+--- a/modules/fingerprint/Android.bp
++++ b/modules/fingerprint/Android.bp
+@@ -25,6 +25,20 @@ cc_library_shared {
+     name: "fingerprint.default",
+     relative_install_path: "hw",
+     proprietary: true,
++    // Not installable on purpose.
++    //
++    // Demo fingerprint HAL installs to the hw_get_module("fingerprint") path and would
++    // silently shadow the real vendor HAL.
++    //
+// Cannot be displaced by a PRODUCT_COPY_FILES rule either: mka builds --all-modules, so kati rejects a copy to the same destination (overriding commands).
++    installable: false,
+     srcs: ["fingerprint.c"],
+     cflags: ["-Wall", "-Werror"],
+     header_libs: ["libhardware_headers"],

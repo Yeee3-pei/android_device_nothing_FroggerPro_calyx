@@ -1,0 +1,17 @@
+# hardware/qcom-caf/sm8750/display/core/
+diff --git a/sdm/libs/core/Android.bp b/sdm/libs/core/Android.bp
+index e2187c7..7251b79 100644
+--- a/sdm/libs/core/Android.bp
++++ b/sdm/libs/core/Android.bp
+@@ -1,9 +1,12 @@
+ cc_library_shared {
+     name: "libsdmcore",
+     defaults: ["qtidisplay_defaults"],
+-    sanitize: {
+-        integer_overflow: true,
+-    },
++    // integer_overflow dropped: UBSan traps in stock DispLayerStack::Clear() (mul overflow)
++    // -> composer abort -> SF kill loop; the stock prebuilt ships without this sanitizer.
+     vendor: true,
+     header_libs: [
+         "display_headers",

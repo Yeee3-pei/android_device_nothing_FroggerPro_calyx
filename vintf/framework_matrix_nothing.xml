@@ -25,4 +25,50 @@
             <instance>default</instance>
         </interface>
     </hal>
+    <!-- Every HAL the device manifest declares must also appear here or check_vintf_compatible fails; optional="true" keeps it non-binding. -->
+    <hal format="aidl" optional="true">
+        <name>vendor.noth.hardware.thermal</name>
+        <interface>
+            <name>IThermalControl</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.qti.memory.pasrmanager</name>
+        <interface>
+            <name>IPasrManager</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <!-- Nothing camera services: declared by the fragments added to DEVICE_MANIFEST_FILE. -->
+    <hal format="aidl" optional="true">
+        <name>vendor.noth.hardware.camera</name>
+        <interface>
+            <name>INtCamService</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>com.nothing.camera.postproc</name>
+        <interface>
+            <name>IPostProcService</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <!-- Nothing stability HAL: declared by the fragments added to DEVICE_MANIFEST_FILE. -->
+    <hal format="aidl" optional="true">
+        <name>vendor.noth.hardware.stability</name>
+        <interface>
+            <name>IStability</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <!-- Matrix must declare facsvc2 (what the facsvc@2.0 fragment declares), not facsvc — same check_vintf rule as above. -->
+    <hal format="aidl" optional="true">
+        <name>vendor.cnce.hardware.facsvc2</name>
+        <interface>
+            <name>IFacSvc</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
 </compatibility-matrix>

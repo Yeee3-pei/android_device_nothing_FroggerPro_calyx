@@ -1,0 +1,5 @@
+# Service types need hal_service_type + protected_service: plain service_manager_type mappings are rejected by the private/service.te neverallow (why the stock service_contexts types were dropped).
+
+type vendor_hal_noth_camera_service, hal_service_type, protected_service, service_manager_type;
+
+# IPostProcService already maps to vendor_hal_camera_service; a second, differently-typed mapping fails vendor_service_contexts_test.

@@ -1,0 +1,23 @@
+# Domain for the ported Nothing camera HAL; exec label declared in froggerpro_ported_types.te, attributes follow stock CIL.
+# Without the denial-derived rules the service starts but reports "Number of camera is 0".
+
+type vendor_hal_camera_default, domain, hal_camera, hal_camera_server, hal_graphics_allocator, hal_graphics_allocator_server, halclientdomain, halserverdomain;
+init_daemon_domain(vendor_hal_camera_default)
+
+allow vendor_hal_camera_default fwk_camera_service:service_manager find;
+# get_prop(), not r_file_perms: property.te neverallows ioctl/lock on property files,
+# and r_file_perms carries both.
+get_prop(vendor_hal_camera_default, camera_config_prop)
+# Camera HAL shares /dev/ntfeature with the stability HAL; grant the whole read set (one denial per boot otherwise).
+allow vendor_hal_camera_default vendor_ntf_file:file r_file_perms;
+
+# HAL waits on the Nothing postproc service at start; missing find -> LOG(FATAL), four exits, init gives up.
+allow vendor_hal_camera_default vendor_hal_camera_service:service_manager find;
+
+# Binder call to the QTI camera provider + proc meminfo read, both from device denials.
+
+allow vendor_hal_camera_default hal_camera_default:binder call;
+allow vendor_hal_camera_default proc_meminfo:file r_file_perms;
+
+# Only the add grant was missing; the service name is already mapped.
+add_service(vendor_hal_camera_default, vendor_hal_noth_camera_service)

@@ -1,0 +1,38 @@
+# AVC denials reproduced on device. Property reads spell { getattr open read map }:
+# r_file_perms (ioctl/lock) and get_prop() (property_service set) both hit neverallows.
+# rejects outside init and vendor_init, as noted in froggerpro_avc_fixes.te.
+#
+# Not applied, and why:
+#   init sysfs:file           neverallow init sysfs:file { open write };
+#   vendor_init sysfs:lnk_file, hal_nt_charger sysfs:dir, system_server sysfs:file
+#                            sysfs is closed to everything but the early-boot
+#                            domains on this policy revision.
+
+# camera default_prop read and shell_data_file dir search are neverallowed for vendor domains — not fixable here.
+
+# audio: reads the boot status property and probes debugfs
+allow hal_audio_default boot_status_prop:file { getattr open read map };
+allow hal_audio_default debugfs:dir read;
+
+# led: searches the vendor mount and the led sysfs tree before touching nodes
+allow hal_light_default mnt_vendor_file:dir search;
+allow hal_light_default vendor_sysfs_leds:dir search;
+
+# fingerprint: default_prop reads are neverallowed for vendor domains (see the camera note above),
+# so this denial is not fixable here either.
+
+# extension library consumers: the property is published by vendor_init and these
+# domains read it back to locate the vendor extension shared object
+allow hal_graphics_composer_default vendor_extension_library_prop:file { getattr open read map };
+allow mediacodec vendor_extension_library_prop:file { getattr open read map };
+allow vendor_wcnss_service vendor_extension_library_prop:file { getattr open read map };
+
+# gatekeeper: retry timer property published by the keymint HAL
+allow vendor_hal_gatekeeper_qti vendor_keymint_retry_timer_prop:file { getattr open read map };
+
+# init: bootreceiver tracing directory
+allow init debugfs_bootreceiver_tracing:dir write;
+
+# system_server: walks the vendor proc power supply and display trees
+allow system_server vendor_proc_power_supply:dir search;
+allow system_server vendor_proc_display:dir search;

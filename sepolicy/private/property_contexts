@@ -1,0 +1,9 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+# Camera
+ro.camera.req.fmq.                          u:object_r:exported_default_prop:s0
+
+# ZRAM size/enable toggle (set by Settings, read by init at boot)
+persist.froggerpro.zram.  u:object_r:froggerpro_zram_prop:s0

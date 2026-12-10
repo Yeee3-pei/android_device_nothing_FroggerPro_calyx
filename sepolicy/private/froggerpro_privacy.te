@@ -1,0 +1,4 @@
+# platform_app domain rules must live in SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS, not vendor.
+
+# Read logpersistd_logging_prop to report logcatd persistence state (read-only prop).
+get_prop(platform_app, logpersistd_logging_prop)

@@ -1,0 +1,5 @@
+# Type declaration must precede use (.te files are parsed top to bottom); attribute set mirrors CIL vendor_*_prop types.
+type vendor_face_config_prop, property_type, vendor_property_type, vendor_restricted_property_type;
+
+# The face service domain is hal_face_default (see file_contexts).
+set_prop(hal_face_default, vendor_face_config_prop)

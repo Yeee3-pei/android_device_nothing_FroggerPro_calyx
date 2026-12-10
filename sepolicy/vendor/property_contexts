@@ -1,0 +1,55 @@
+# No-conflict subset of the stock property contexts: entries already
+# provided by device/qcom/sepolicy_vndr/sm8750/* were excluded to
+# avoid host_init_verifier "Duplicate prefix match". Referenced types
+# exist in the prebuilt vendor_sepolicy.cil, in froggerpro_targeted.te
+# and in froggerpro_face_prop.te. Goal: allow persist.vendor.face.type
+# to be set.
+
+persist.vendor.debug.face_aidl         u:object_r:vendor_face_config_prop:s0
+persist.vendor.face.                   u:object_r:vendor_face_config_prop:s0
+vendor.face                            u:object_r:vendor_face_config_prop:s0
+persist.vendor.overlay.fp_model        u:object_r:vendor_exported_finger_prop:s0
+persist.vendor.overlay.fp_algo         u:object_r:vendor_exported_finger_prop:s0
+persist.vendor.goodix.dump_data        u:object_r:vendor_exported_finger_prop:s0
+persist.vendor.noth.dump_data          u:object_r:vendor_exported_finger_prop:s0
+# The Goodix HAL (libgf_hal.so, loaded by fingerprint.default.so in the hal_fingerprint_default
+# domain) reads this property; unlabelled it falls to default_prop, which that domain cannot read.
+# It is also set by vendor_init from vendor.prop, so the label must not be the restricted
+# fingerprint type -- that limited the setters to hal_fingerprint_default and dropped the value.
+ro.vendor.extension_library            u:object_r:vendor_extension_library_prop:s0
+persist.vendor.overlay.fp_vendor       u:object_r:vendor_exported_finger_prop:s0
+persist.vendor.overlay.fp_serial       u:object_r:vendor_exported_finger_prop:s0
+ro.vendor.display.array.lux            u:object_r:vendor_display_prop:s0
+ro.vendor.display.array.backlight      u:object_r:vendor_display_prop:s0
+ro.vendor.display.array.hbm.minlux     u:object_r:vendor_display_prop:s0
+ro.vendor.display.array.hbm.maxlux     u:object_r:vendor_display_prop:s0
+ro.vendor.display.array.hbm.backlight  u:object_r:vendor_display_prop:s0
+ro.vendor.display.user.control.lux     u:object_r:vendor_display_prop:s0
+ro.vendor.display.normal.maxbacklight  u:object_r:vendor_display_prop:s0
+ro.vendor.display.normal.minbacklight  u:object_r:vendor_display_prop:s0
+ro.vendor.display.hbm.maxbacklight     u:object_r:vendor_display_prop:s0
+ro.vendor.display.low_brightness_threshold u:object_r:vendor_display_prop:s0
+ro.vendor.display.thermal_limit_brightness u:object_r:vendor_display_prop:s0
+persist.vendor.fastrpc.hwid_version    u:object_r:vendor_adsprpc_prop:s0
+persist.vendor.bluetooth.sar_in        u:object_r:vendor_bluetooth_prop:s0
+persist.vendor.bluetooth.sar_none_in   u:object_r:vendor_bluetooth_prop:s0
+persist.vendor.st_nfc_alwayson_ese     u:object_r:vendor_nfc_prop:s0
+persist.vendor.st_nfc_felica_ese       u:object_r:vendor_nfc_prop:s0
+persist.vendor.st_nfc_felica_fsi       u:object_r:vendor_nfc_prop:s0
+persist.vendor.nfc_cfg.mode_name       u:object_r:vendor_nfc_prop:s0
+persist.vendor.nfc_getcplc_completed   u:object_r:vendor_nfc_prop:s0
+persist.vendor.sfdc                    u:object_r:vendor_sfdc_prop:s0
+
+# vendor.camera.nothing.sensormode (James' UW freeze fix in vendor.prop): unlabeled
+# it fell to default_prop and the camera provider's read was denied
+# ("libc: Access denied finding property"). vendor_camera_prop is readable there.
+vendor.camera.nothing.                 u:object_r:vendor_camera_prop:s0
+
+# persist.vendor.bt.a2dp_offload_cap was missing from the merged
+# vendor_property_contexts, so it fell back to the platform
+# bluetooth_prop label and denied set_prop from vendor_init.
+persist.vendor.bt.a2dp_offload_cap              u:object_r:vendor_bluetooth_prop:s0
+
+# Stock labels persist.vendor.overlay.fp_serial as vendor_nothing_property, a type this
+# tree does not declare (referencing it would not compile). It is mapped here to
+# vendor_exported_finger_prop, which hal_fingerprint_default may set.

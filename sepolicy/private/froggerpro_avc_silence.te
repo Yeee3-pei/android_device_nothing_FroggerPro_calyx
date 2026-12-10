@@ -1,0 +1,8 @@
+# dontaudit only (grants nothing). The mediacodec->platform-private prop denials are structurally unsilenceable vendor-side; harmless per-boot noise.
+
+# KernelSU Manager (libksud) probes /data/local/tmp/tests on every launch — upstream
+# ksud behaviour, denied for apps by design.
+dontaudit untrusted_app shell_test_data_file:dir search;
+
+# /data/adb carries the adb_data_file label; shell listing it (diagnostics) is denied.
+dontaudit shell adb_data_file:dir getattr;

@@ -1,0 +1,19 @@
+# Rules for recurring denials / clear functional failures; neverallow-hitting denials (coredomain, sysfs, property_type) left alone.
+
+# /dev/ntfeature: camera provider, rild and cameraserver.
+allow hal_camera_default vendor_ntf_file:file r_file_perms;
+allow rild vendor_ntf_file:file r_file_perms;
+allow cameraserver vendor_ntf_file:file r_file_perms;
+
+# GPS: vendor_location must execute xtra-daemon and lowi-server.
+allow vendor_location vendor_location_xtra_daemon_exec:file r_file_perms;
+allow vendor_location vendor_location_xtra_daemon_exec:file execute_no_trans;
+allow vendor_location vendor_location_lowi_server_exec:file r_file_perms;
+allow vendor_location vendor_location_lowi_server_exec:file execute_no_trans;
+allow vendor_location vendor_location:dir r_dir_perms;
+
+# Battery info to apps (vendor type, so no coredomain neverallow applies).
+allow untrusted_app vendor_sysfs_battery_supply:dir r_dir_perms;
+allow untrusted_app vendor_sysfs_battery_supply:file r_file_perms;
+allow platform_app vendor_sysfs_battery_supply:dir r_dir_perms;
+allow platform_app vendor_sysfs_battery_supply:file r_file_perms;

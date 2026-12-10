@@ -1,0 +1,10 @@
+# dontaudit only; these probes are denied by design (neverallows, see froggerpro_denials.te) and flood logcat with W/avc lines.
+
+# Nothing charger HAL reads the top-level /sys/devices/virtual dir (sysfs is closed
+# to non-early-boot domains by neverallow).
+dontaudit hal_nt_charger sysfs:dir read;
+
+# QTI camera provider probes /data/local/tmp, /data/system and default_prop —
+# all neverallowed for vendor domains (shell.te:653, domain.te:1132, property.te:164).
+dontaudit vendor_hal_camera_default default_prop:file { getattr open read map };
+dontaudit vendor_hal_camera_default { shell_data_file system_data_file }:dir search;

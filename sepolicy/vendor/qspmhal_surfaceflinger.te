@@ -1,0 +1,3 @@
+# SF-side Adreno driver queries QSPM; vendor policy allows only qspmhal client/server/camera, so denial drops the driver to a generic profile -> GL ES 3.0 -> Skia no-render-path -> SF SIGABRT (grey screen).
+hal_client_domain(surfaceflinger, vendor_hal_qspmhal)
+allow surfaceflinger vendor_hal_qspmhal_service:service_manager find;

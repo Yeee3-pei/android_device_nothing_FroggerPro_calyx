@@ -1,0 +1,15 @@
+# Domain for the stock-ported stability HAL (rc + binary shipped, no domain -> never ran).
+# Rules from real denials; missing -> SIGABRT on startup, init gives up after four exits.
+
+type vendor_stability_default, domain, halserverdomain;
+init_daemon_domain(vendor_stability_default)
+
+# Without a service_contexts mapping the name resolves to default_android_service and the add is denied.
+type vendor_hal_stability_service, hal_service_type, protected_service, service_manager_type;
+
+binder_use(vendor_stability_default)
+
+# ntfeature open/read/map + AIDL add_service grants, every rule from a real device denial.
+allow vendor_stability_default vendor_ntf_file:file { open read map };
+
+add_service(vendor_stability_default, vendor_hal_stability_service)

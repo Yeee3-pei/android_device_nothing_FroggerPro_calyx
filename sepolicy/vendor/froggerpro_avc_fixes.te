@@ -1,0 +1,54 @@
+# Allow rules for observed AVC denials; existing types only, one rule per problem; neverallow-hitting denials intentionally left unfixed.
+
+# vendor_location denied read on vndbinder.
+allow vendor_location vndbinder_device:chr_file { read open getattr };
+
+# Nothing charging HAL denied read on /proc/usb_real_type (generic proc type, so a broad read).
+allow hal_nt_charger proc:file { read open getattr };
+
+# vendor_location denied creating a netlink route socket.
+allow vendor_location self:netlink_route_socket { create bind read write getattr };
+
+# vendor_init denied setting its own vendor.* properties, so those values never applied.
+set_prop(vendor_init, vendor_bluetooth_prop)
+set_prop(vendor_init, vendor_qms_prop)
+set_prop(vendor_init, vendor_ssr_prop)
+
+# vendor_location denied creating the sockets used by loc-mq-thread and lowi-server.
+allow vendor_location self:{ netlink_generic_socket netlink_route_socket udp_socket qipcrtr_socket } { create bind read write getattr };
+
+# vendor_location must transition into its lowi-server subdomain. Without the transition the
+# child stays in vendor_location and never gets the socket permissions that subdomain has.
+domain_auto_trans(vendor_location, vendor_location_lowi_server_exec, vendor_location_lowi_server)
+
+# Nothing face HAL denied create on facedata/sdk; AOSP grants that directory rw_dir_perms only.
+allow hal_face_default face_vendor_data_file:dir create;
+
+# Face HAL debug property.
+set_prop(hal_face_default, log_tag_prop)
+
+# Face HAL camera path: AOSP hal_face_default covers only the virtual HAL, so the real one
+# is denied and aborts at InitCamera; stock vendor policy ships the same rules.
+allow hal_face_default cameraserver:binder { call transfer };
+allow hal_face_default cameraserver:fd use;
+allow hal_face_default fwk_camera_service:service_manager find;
+allow hal_face_default fwk_camera_hwservice:hwservice_manager find;
+allow hal_face_default hidl_token_hwservice:hwservice_manager find;
+allow hal_face_default camera_config_prop:file { read getattr map open };
+allow hal_face_default hal_graphics_allocator_default:binder call;
+allow hal_face_default hal_graphics_allocator_default:fd use;
+allow hal_face_default hal_graphics_mapper_hwservice:hwservice_manager find;
+# A16 gralloc resolves IMapper via the AIDL allocator service; face HAL joins halclientdomain + hal_attribute_service — raw service_manager find is neverallow'd, and process fork needs halclientdomain.
+typeattribute hal_face_default halclientdomain;
+typeattribute hal_face_default hal_graphics_allocator_client;
+
+# The SDK writes its database under facedata/sdk, which needs more than the rw_dir_perms AOSP grants.
+allow hal_face_default face_vendor_data_file:dir { create open read write search getattr add_name remove_name };
+allow hal_face_default face_vendor_data_file:file { create open read write getattr setattr append map unlink rename };
+
+# LOWI: fd use from vendor_location + vndbinder write for vendor_location — granted by neither existing vendor rule.
+allow vendor_location_lowi_server vendor_location:fd use;
+vndbinder_use(vendor_location)
+
+# Not applied: hal_fingerprint_default default_prop and vendor_init bluetooth_prop are both
+# rejected by neverallow at build time.

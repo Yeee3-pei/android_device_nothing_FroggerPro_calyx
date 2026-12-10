@@ -1,0 +1,6 @@
+# Declare only exec types absent from the prebuilt vendor_sepolicy.cil — a duplicate fails, an omission leaves the type undefined; attributes follow stock CIL.
+
+type diagzn_exec, file_type, exec_type, vendor_file_type;
+type facsvc_exec, file_type, exec_type, vendor_file_type;
+type vendor_hal_camera_default_exec, file_type, exec_type, vendor_file_type;
+type vendor_stability_default_exec, file_type, exec_type, vendor_file_type;

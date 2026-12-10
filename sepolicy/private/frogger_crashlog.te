@@ -1,0 +1,4 @@
+# debuggerd appends native crash lines to /metadata so a user build without dropbox access still leaves a readable crash log.
+type metadata_frogger_crash_log, file_type;
+allow crash_dump metadata_frogger_crash_log:file { create append write getattr open };
+allow crash_dump metadata_file:dir { getattr search };

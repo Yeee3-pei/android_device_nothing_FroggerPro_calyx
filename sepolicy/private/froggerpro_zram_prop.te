@@ -1,0 +1,4 @@
+
+# ZRAM toggle in Settings hub (Personalization): set persist.froggerpro.zram.*
+system_internal_prop(froggerpro_zram_prop)
+set_prop(system_app, froggerpro_zram_prop)

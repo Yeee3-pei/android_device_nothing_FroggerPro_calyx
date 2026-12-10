@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">FroggerPro Privacy</string>
+
+    <string name="tier_title">Privacy tier</string>
+    <string name="tier_summary">Applies one set of switches at a time; individual switches below can override</string>
+    <string-array name="tier_entries">
+        <item>Minimal (keep current state; make no changes to the system)</item>
+        <item>Standard (AGPS off + ad framework off + location device only + scans off + NFC off)</item>
+        <item>Strict (Standard + captive portal check off + USB adb off + auto time off)</item>
+        <item>Custom (not applied automatically; adjust the switches below manually)</item>
+    </string-array>
+    <string-array name="tier_values">
+        <item>minimal</item>
+        <item>standard</item>
+        <item>strict</item>
+        <item>custom</item>
+    </string-array>
+
+    <string name="app_language_title">App language</string>
+    <string name="app_language_summary">Opens the system per-app language screen; English is the default and the app follows the system language by default.</string>
+
+    <!-- Category titles -->
+    <string name="cat_privacy_dashboard">Privacy dashboard (class B)</string>
+    <string name="cat_network">Network / time</string>
+    <string name="cat_location">Location</string>
+    <string name="cat_sensors">Sensors</string>
+    <string name="cat_radio">Radio</string>
+    <string name="cat_ads">Ad framework</string>
+    <string name="cat_logs">Logging</string>
+
+    <!-- Privacy dashboard -->
+    <string name="privacy_dashboard_title">Open the system privacy dashboard</string>
+    <string name="privacy_dashboard_summary">View / adjust each app\'s camera, microphone and location permissions (handled by the platform UI)</string>
+    <string name="stats_off_title">Disable LineageOS stats reporting</string>
+    <string name="stats_off_summary">stats_collection=0 disables it; tree default is enabled</string>
+
+    <!-- Network / time -->
+    <string name="captive_portal_title">Disable network probing (captive portal check)</string>
+    <string name="captive_portal_summary">The system no longer automatically connects to check whether the gateway is hijacking traffic. Side effect: public Wi-Fi login pages will not pop up automatically, so open the browser manually.</string>
+
+    <string name="private_dns_title">Private DNS (DoT)</string>
+    <string name="private_dns_summary">Uses a DNS-over-TLS hostname. Side effect: DNS fails when that host is unavailable.</string>
+    <string name="private_dns_host_title">DoT hostname</string>
+
+    <string name="agps_title">Disable network-assisted location (AGPS / XTRA)</string>
+    <string name="agps_summary">When off, the system no longer downloads the Qualcomm XTRA almanac (no longer connects to time.xtracloud.net). Affects network assistance only; standalone GPS still works; emergency calls force it on. Verify: adb shell settings get global assisted_gps_enabled</string>
+
+    <string name="adb_title">Disable USB adb</string>
+    <string name="adb_summary">When off, plugging in USB no longer automatically enables the adb debug channel. Verify: adb shell settings get global adb_enabled</string>
+
+    <string name="ntp_title">NTP time server</string>
+    <string name="ntp_summary">Leave empty to use the system default (AOSP defaults to pool.ntp.org). You can enter a self-hosted or LAN NTP server to reduce external connections. Verify: adb shell settings get global ntp_server</string>
+
+    <string name="auto_time_title">Disable automatic time / timezone</string>
+    <string name="auto_time_summary">When off, the system no longer corrects the time via NTP / the carrier network (fewer external queries). Side effect: the time must be set manually. Verify: adb shell settings get global auto_time</string>
+
+    <!-- Location -->
+    <string name="location_title">Location</string>
+    <string name="location_summary">Off writes location_mode=0 (location fully disabled). On writes the accuracy selected below. Verify: adb shell settings get secure location_mode</string>
+    <string name="location_accuracy_title">Location accuracy</string>
+    <string name="location_accuracy_high">High accuracy</string>
+    <string name="location_accuracy_device_only">Device only (GPS only)</string>
+    <string-array name="location_accuracy_entries">
+        <item>@string/location_accuracy_high</item>
+        <item>@string/location_accuracy_device_only</item>
+    </string-array>
+    <string-array name="location_accuracy_values">
+        <item>3</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="wifi_scan_title">Disable Wi-Fi scan always available</string>
+    <string name="wifi_scan_summary">When off, scanning no longer continues even with Wi-Fi off (scan results can be used to estimate location). Verify: adb shell settings get global wifi_scan_always_enabled</string>
+
+    <string name="ble_scan_title">Disable Bluetooth scan always available</string>
+    <string name="ble_scan_summary">When off, Bluetooth Low Energy scanning no longer continues (can be used for proximity estimation). Verify: adb shell settings get global ble_scan_always_enabled</string>
+
+    <!-- Sensors -->
+    <string name="sensor_privacy_title">Camera / microphone blocking (system level)</string>
+    <string name="sensor_privacy_summary">This switch is owned by the platform (the camera/microphone Quick Settings tiles). This app cannot hold the required permission: MANAGE_SENSOR_PRIVACY protectionLevel is internal|installer|role, so neither the privileged allowlist nor a platform signature grants it. Tapping opens the system privacy settings instead. Verify: adb shell dumpsys sensor_privacy</string>
+    <string name="sensor_privacy_note_title">Why this app does not provide the camera/microphone switch</string>
+    <string name="sensor_privacy_note_summary">The software on/off state for camera/microphone lives in SensorPrivacyService\'s PersistedState XML, not as a Settings row, and changing it needs MANAGE_SENSOR_PRIVACY (protectionLevel internal|installer|role). A privileged platform-signed app is not granted it either, so any local toggle would silently do nothing. The app therefore links to the platform privacy screen, which is the only place that owns the state.</string>
+
+    <!-- Radio -->
+    <string name="nfc_title">Disable NFC</string>
+    <string name="nfc_summary">When off, nearby NFC tags / sensing are no longer read (smaller passive exposure surface). Verify: adb shell settings get global nfc_on</string>
+
+    <!-- Ads -->
+    <string name="adservices_title">Disable ad framework (AdServices)</string>
+    <string name="adservices_summary">AOSP includes com.android.adservices (advertising APIs such as Topics / FLEDGE). Disabled by default. Verify: adb shell device_config get adservices adservice_enabled</string>
+
+    <!-- Logs -->
+    <string name="logcatd_title">Persistent logcatd (write logs to disk at boot) status</string>
+    <string name="logcatd_summary">Read-only information; not a switch.</string>
+    <string name="logcatd_note_title">Why logcatd can only show status</string>
+    <string name="logcatd_note_summary">This app is currently not in the system_app domain, so SELinux does not allow writing directly to persist.logd.logpersistd. To toggle it from within the app, add set_prop(system_app, logpersistd_logging_prop) to the device sepolicy and run this app as android.uid.system. Here it intentionally only shows status and does not provide a fake switch.</string>
+
+    <!-- Read-only (class C / informational; build-time only or current environment state) -->
+    <string name="readonly_cat_title">Read-only notes (cannot be changed in the app)</string>
+
+    <string name="adb_secure_title">adb without authorization (ro.adb.secure)</string>
+    <string name="adb_secure_summary">ro.* properties can only be set at build time. Current value: adb shell getprop ro.adb.secure (0 = no authorization on USB plug-in, less secure; for the privacy build it is recommended to set 1 at build time)</string>
+
+    <string name="vendor_title">Vendor telemetry components (diagzn / psiclient / wifilearner / perfd)</string>
+    <string name="vendor_summary">Class C: started as an init service; stopping it at runtime requires root. The approach is to remove it from the blob copy list at privacy-build time; after removal, verify calls / mobile data / signal on a real device.</string>
+
+    <string name="kernel_title">Kernel hardening parameters (dmesg_restrict / perf_event_paranoid)</string>
+    <string name="kernel_summary">Class C (/proc/sys writes require root). Current state on this device: dmesg_restrict=0 (any app can read the kernel log), perf_event_paranoid=-1 (performance events fully open). For the privacy build it is recommended to set 1 and 2/3 at build time. Verify: adb shell cat /proc/sys/kernel/dmesg_restrict</string>
+
+    <string name="updater_title">LineageOS updater (external query)</string>
+    <string name="updater_summary">org.lineageos.updater exists and queries the LineageOS API for new versions (an external connection). There is currently no runtime switch; you can disable that app in system settings, or have the privacy build remove it.</string>
+
+    <string name="mac_title">Wi-Fi MAC randomization status</string>
+    <string name="mac_summary">Measured on this device, connections use a randomized MAC (useRandomizedMac=true), and the hardware supports CONNECTED_RAND_MAC. This is a positive current state, so no switch is needed. Verify: adb shell dumpsys wifi | grep -i mac</string>
+
+    <string name="widevine_title">Widevine DRM (com.google.android.widevine)</string>
+    <string name="widevine_summary">Class C: a Google proprietary APEX with no runtime disable mechanism. The cost of removal is that DRM playback such as Netflix / Disney+ stops working. It is recommended to ship two variants and let the user choose.</string>
+
+    <string name="verify_hint">Every switch maps to a real system setting; each summary includes a reproducible adb verification command.</string>
+
+    <!-- Runtime messages (toasts) -->
+    <string name="privacy_dashboard_unavailable">This device has no available privacy dashboard screen</string>
+    <string name="agps_write_failed">AGPS setting write failed (see the verification command in the summary)</string>
+    <string name="adb_write_failed">USB adb setting write failed (see the verification command in the summary)</string>
+    <string name="adservices_write_failed">Ad framework setting failed: no WRITE_DEVICE_CONFIG, or DeviceConfig unavailable</string>
+    <string name="location_mode_write_failed">Location mode write failed</string>
+    <string name="location_accuracy_write_failed">Location accuracy write failed</string>
+    <string name="nfc_write_failed">NFC setting write failed</string>
+    <string name="wifi_scan_write_failed">Wi-Fi scan setting write failed</string>
+    <string name="ble_scan_write_failed">Bluetooth scan setting write failed</string>
+    <string name="ntp_server_error">NTP server: %1$s</string>
+    <string name="ntp_server_set">NTP server set; a reboot may be required for it to take effect</string>
+    <string name="auto_time_write_failed">Auto time / timezone setting failed</string>
+    <string name="agps_error">AGPS: %1$s</string>
+    <string name="adb_error">USB adb: %1$s</string>
+    <string name="location_mode_error">Location mode: %1$s</string>
+    <string name="captive_portal_error">Captive portal: %1$s</string>
+    <string name="private_dns_error">Private DNS: %1$s</string>
+    <string name="dot_hostname_error">DoT hostname: %1$s</string>
+    <string name="tier_custom_notice">\"Custom\" does not apply any settings automatically; adjust the switches below manually</string>
+    <string name="tier_minimal_notice">\"Minimal\" keeps the current state and changes no system settings</string>
+    <string name="tier_failed">Tier \"%1$s\" had item failures: %2$s (confirm with the adb command in the summary)</string>
+    <string name="tier_applied">Applied tier \"%1$s\"</string>
+
+    <!-- Dynamic summary fragments appended at runtime -->
+    <string name="agps_value_note">(0 = network assistance disabled)</string>
+    <string name="adservices_unreadable">\nCurrent: unreadable (DeviceConfig API unavailable)</string>
+    <string name="stats_disabled">(disabled)</string>
+    <string name="stats_on_recommend_off">(on; recommend disabling)</string>
+    <string name="stats_tree_default_note">\nThe tree default is true, so once turned off it will not turn itself back on</string>
+    <string name="logpersistd_empty_note">(empty / unset, usually meaning not enabled)</string>
+    <string name="logpersistd_readonly_note">\n(read-only: requires adding to device sepolicy: %1$s)</string>
+    <string name="location_mode_note"> (0=off / 1=device only / 3=high accuracy)</string>
+    <string name="ntp_reboot_note">\nNote: the change may require a reboot to take effect</string>
+</resources>

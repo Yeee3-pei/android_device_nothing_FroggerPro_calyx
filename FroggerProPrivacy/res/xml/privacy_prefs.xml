@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Every switch maps to a real system setting; the catalog lives in notes/privacy-app.md.
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/tier_title">
+
+        <ListPreference
+            android:key="tier"
+            android:title="@string/tier_title"
+            android:summary="@string/tier_summary"
+            android:entries="@array/tier_entries"
+            android:entryValues="@array/tier_values"
+            android:persistent="false" />
+
+        <Preference
+            android:title="@string/verify_hint"
+            android:summary="@string/verify_hint" />
+
+        <Preference
+            android:key="app_language"
+            android:title="@string/app_language_title"
+            android:summary="@string/app_language_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <!-- Class B: entry point to the system's own privacy dashboard (the platform UI is the source of truth). -->
+    <PreferenceCategory android:title="@string/cat_privacy_dashboard">
+
+        <Preference
+            android:key="privacy_dashboard"
+            android:title="@string/privacy_dashboard_title"
+            android:summary="@string/privacy_dashboard_summary"
+            android:persistent="false" />
+
+        <!-- Class N: LineageOS stats reporting (stats_collection); tree default is enabled. -->
+        <SwitchPreference
+            android:key="stats_off"
+            android:title="@string/stats_off_title"
+            android:summary="@string/stats_off_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_network">
+
+        <SwitchPreference
+            android:key="agps_off"
+            android:title="@string/agps_title"
+            android:summary="@string/agps_summary"
+            android:persistent="false" />
+
+        <SwitchPreference
+            android:key="adb_off"
+            android:title="@string/adb_title"
+            android:summary="@string/adb_summary"
+            android:persistent="false" />
+
+        <SwitchPreference
+            android:key="captive_portal_off"
+            android:title="@string/captive_portal_title"
+            android:summary="@string/captive_portal_summary"
+            android:persistent="false" />
+
+        <SwitchPreference
+            android:key="private_dns_on"
+            android:title="@string/private_dns_title"
+            android:summary="@string/private_dns_summary"
+            android:persistent="false" />
+
+        <EditTextPreference
+            android:key="private_dns_host"
+            android:title="@string/private_dns_host_title"
+            android:dialogTitle="@string/private_dns_host_title"
+            android:persistent="false" />
+
+        <EditTextPreference
+            android:key="ntp_server"
+            android:title="@string/ntp_title"
+            android:dialogTitle="@string/ntp_title"
+            android:persistent="false" />
+
+        <SwitchPreference
+            android:key="auto_time_off"
+            android:title="@string/auto_time_title"
+            android:summary="@string/auto_time_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_location">
+
+        <SwitchPreference
+            android:key="location_on"
+            android:title="@string/location_title"
+            android:summary="@string/location_summary"
+            android:persistent="false" />
+
+        <ListPreference
+            android:key="location_accuracy"
+            android:title="@string/location_accuracy_title"
+            android:entries="@array/location_accuracy_entries"
+            android:entryValues="@array/location_accuracy_values"
+            android:persistent="false" />
+
+        <SwitchPreference
+            android:key="wifi_scan_off"
+            android:title="@string/wifi_scan_title"
+            android:summary="@string/wifi_scan_summary"
+            android:persistent="false" />
+
+        <SwitchPreference
+            android:key="ble_scan_off"
+            android:title="@string/ble_scan_title"
+            android:summary="@string/ble_scan_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_sensors">
+
+        <Preference
+            android:key="sensor_privacy_open"
+            android:title="@string/sensor_privacy_title"
+            android:summary="@string/sensor_privacy_summary"
+            android:persistent="false" />
+
+        <Preference
+            android:title="@string/sensor_privacy_note_title"
+            android:summary="@string/sensor_privacy_note_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_radio">
+
+        <SwitchPreference
+            android:key="nfc_off"
+            android:title="@string/nfc_title"
+            android:summary="@string/nfc_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_ads">
+
+        <SwitchPreference
+            android:key="adservices_off"
+            android:title="@string/adservices_title"
+            android:summary="@string/adservices_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_logs">
+
+        <Preference
+            android:key="logcatd_status"
+            android:title="@string/logcatd_title"
+            android:summary="@string/logcatd_summary"
+            android:persistent="false" />
+
+        <Preference
+            android:title="@string/logcatd_note_title"
+            android:summary="@string/logcatd_note_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/readonly_cat_title">
+
+        <Preference
+            android:title="@string/adb_secure_title"
+            android:summary="@string/adb_secure_summary" />
+
+        <Preference
+            android:title="@string/vendor_title"
+            android:summary="@string/vendor_summary" />
+
+        <Preference
+            android:title="@string/kernel_title"
+            android:summary="@string/kernel_summary" />
+
+        <Preference
+            android:title="@string/updater_title"
+            android:summary="@string/updater_summary" />
+
+        <Preference
+            android:title="@string/mac_title"
+            android:summary="@string/mac_summary" />
+
+        <Preference
+            android:title="@string/widevine_title"
+            android:summary="@string/widevine_summary" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

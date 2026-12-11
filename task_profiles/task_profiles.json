@@ -1,0 +1,41 @@
+{
+  "Attributes": [],
+  "Profiles": [
+    {
+      "Name": "NtCamAlgoCapacity",
+      "Actions": [
+        {
+          "Name": "JoinCgroup",
+          "Params": {
+            "Controller": "cpuset",
+            "Path": "ntcam-algo"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SFMainPolicy",
+      "Actions": [
+        {
+          "Name": "JoinCgroup",
+          "Params": {
+            "Controller": "cpuset",
+            "Path": "surfaceflinger"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SFRenderEnginePolicy",
+      "Actions": [
+        {
+          "Name": "JoinCgroup",
+          "Params": {
+            "Controller": "cpuset",
+            "Path": "surfaceflinger"
+          }
+        }
+      ]
+    }
+  ]
+}

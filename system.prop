@@ -1,0 +1,29 @@
+# Debug defaults must live system-side: PRODUCT_PROPERTY_OVERRIDES lands in vendor, the partition swapped out during boot-loop debugging against another vendor image.
+# No persist.sys.usb.config here: the framework owns that property; a foreign value causes adb/MTP re-enumeration fights.
+persist.logd.logpersistd=logcatd
+
+# Panel's backlight map is already perceptual; the HLG curve double-stacks. AOSP BrightnessUtils honors this flag.
+sys.brightness.disable_gamma_conversion=true
+
+# Plat-typed properties: vendor_init is Treble-neverallowed to set them (writes silently denied), so they belong in system.prop.
+persist.bluetooth.a2dp_aac_abr.enable=true
+ril.subscription.types=NV,RUIM
+persist.radio.nt.modem.svn=9
+ro.config.ringtone_sim2=01_crossing.ogg
+
+# Vendor-side heap rules only cover 560/640 dpi; this device reports 480. The last three props override the inherited 0.5/8m/32m values.
+dalvik.vm.heapstartsize=16m
+dalvik.vm.heapgrowthlimit=256m
+dalvik.vm.heapsize=512m
+dalvik.vm.heaptargetutilization=0.75
+dalvik.vm.heapminfree=512k
+dalvik.vm.heapmaxfree=8m
+
+
+
+# MediaProfiles builds the filename from ro.media.xml_variant.profiles and searches product/odm/vendor/system etc; point it at media_profiles_froggerpro.xml (media.mk) or it falls back to AOSP profiles and loses vendor per-camera entries.
+ro.media.xml_variant.profiles=_froggerpro
+
+# ZRAM swap defaults (Settings > Personalization > ZRAM overrides; reboot to apply)
+persist.froggerpro.zram.enabled=1
+persist.froggerpro.zram.size=4G

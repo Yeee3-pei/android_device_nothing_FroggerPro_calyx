@@ -12,4 +12,15 @@
 
     <!-- String indicating the package name of the device ImsService implementation for MMTEL. -->
     <string name="config_ims_mmtel_package" translatable="false">org.codeaurora.ims</string>
+
+    <!-- Mirrored from disabled stock overlay com.android.phone.overlay.common. -->
+    <string name="config_ims_rcs_package" translatable="false">vendor.qti.imsrcs</string>
+    <string name="platform_number_verification_package" translatable="false">com.google.android.gms</string>
+    <bool name="config_no_sim_display_network_modes">true</bool>
+    <bool name="config_support_simless_emergency_rtt">true</bool>
+    <bool name="csp_enabled">true</bool>
+    <bool name="dtmf_type_enabled">true</bool>
+    <bool name="send_mic_mute_to_AudioManager">true</bool>
+    <bool name="world_phone">true</bool>
+    <integer name="OtaShowListeningScreen">1</integer>
 </resources>

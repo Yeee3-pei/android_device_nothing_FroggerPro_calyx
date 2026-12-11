@@ -464,6 +464,7 @@ on property:persist.vendor.qcomsysd.enabled=0
 
 service vendor.ssr_setup /system/vendor/bin/ssr_setup
     oneshot
+    user root
     disabled
 
 service vendor.ss_ramdump /system/vendor/bin/subsystem_ramdump
@@ -588,6 +589,7 @@ service vendor.wigig_supplicant /vendor/bin/hw/wpa_supplicant \
     #   user wifi
     #   group wifi inet keystore
     class main
+    user root
     socket wigig/wpa_wigig0 dgram 660 wifi wifi
     disabled
     oneshot
@@ -621,41 +623,49 @@ service vendor.sensingdaemon /vendor/bin/sensingdaemon
 
 service dhcpcd_wlan0 /system/bin/dhcpcd -ABKLG
     class late_start
+    user root
     disabled
     oneshot
 
 service dhcpcd_bond0 /system/bin/dhcpcd -ABKLG
     class late_start
+    user root
     disabled
     oneshot
 
 service dhcpcd_p2p /system/bin/dhcpcd -ABKLG
     class late_start
+    user root
     disabled
     oneshot
 
 service dhcpcd_wigig0 /system/bin/dhcpcd -ABKLG
     class late_start
+    user root
     disabled
     oneshot
 
 service iprenew_wlan0 /system/bin/dhcpcd -n
     class late_start
+    user root
     disabled
     oneshot
 
 service iprenew_bond0 /system/bin/dhcpcd -n
     class late_start
+    user root
     disabled
     oneshot
 
 service iprenew_p2p /system/bin/dhcpcd -n
     class late_start
+    user root
     disabled
     oneshot
 
 service iprenew_wigig0 /system/bin/dhcpcd -n
     class late_start
+    user root
     disabled
     oneshot
 
@@ -694,11 +704,13 @@ on property:sys.shutdown.requested=*
 
 service dhcpcd_bt-pan /system/bin/dhcpcd -BKLG
     class late_start
+    user root
     disabled
     oneshot
 
 service iprenew_bt-pan /system/bin/dhcpcd -n
     class late_start
+    user root
     disabled
     oneshot
 
@@ -741,6 +753,7 @@ service qti-testscripts /system/bin/sh /product/etc/init.qcom.testscripts.sh
 
 service wifi-sdio-on /vendor/bin/init.qcom.sdio.sh
     class late_start
+    user root
     group wifi inet
     disabled
     oneshot
@@ -824,6 +837,7 @@ service diag_mdlog_stop /system/vendor/bin/diag_mdlog -k
 service qlogd /system/xbin/qlogd
     socket qlogd stream 0662 system system
     class main
+    user root
     disabled
 on property:persist.sys.qlogd=1
     start qlogd
@@ -910,6 +924,7 @@ on property:ro.vendor.radio.noril=*
 
 service vendor.power_off_alarm /vendor/bin/power_off_alarm
     class core
+    user root
     group system
     disabled
     oneshot
@@ -933,6 +948,7 @@ on property:vendor.chre.enabled=0
 
 service bugreport /system/bin/dumpstate -d -p -B -z -o /data/user_de/0/com.android.shell/files/bugreports/bugreport
     class main
+    user root
     disabled
     oneshot
     keycodes 114 115 116
@@ -944,3 +960,15 @@ on property:vendor.opengles.version=*
 #Set gpu available frequencies property
 on property:vendor.gpu.available_frequencies=*
     setprop ro.vendor.gpu.available_frequencies ${vendor.gpu.available_frequencies}
+
+
+# Start qcrild/qcrild2 from `on boot`: their rc gates are disabled triggers that never fire here (noril never assigned; FBE-era companion trigger absent). Without qcrild, gsm.sim.state stays ABSENT.
+on boot
+    start vendor.qcrild
+    start vendor.qcrild2
+
+# Belt and braces: if the first attempt came up before the modem was ready, retry once the
+# framework has finished booting. `start` on an already-running service is a no-op.
+on property:sys.boot_completed=1
+    start vendor.qcrild
+    start vendor.qcrild2

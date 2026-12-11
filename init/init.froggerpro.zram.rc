@@ -1,0 +1,22 @@
+# init loads the zram modules itself (sys_module granted to init; A16 has no other system_dlkm loader). Use dev.bootcomplete — the boot_completed event never reaches non-hw/init actions here.
+# qcril db restore lives here for the same trigger reason (inbound SMS stays buffered while qcril poweron-optimisation is on).
+on property:dev.bootcomplete=1
+    insmod /system_dlkm/lib/modules/zsmalloc.ko
+    insmod /system_dlkm/lib/modules/zram.ko
+    exec -- /system/bin/pkill -9 -f qcrilNrd
+    exec -- /system/bin/sleep 2
+    copy /vendor/etc/qcril_database/qcrilNr.db /data/vendor/radio/qcrilNr.db
+    chown radio radio /data/vendor/radio/qcrilNr.db
+    chmod 0600 /data/vendor/radio/qcrilNr.db
+    restorecon /data/vendor/radio/qcrilNr.db
+    start vendor.qcrild
+    start vendor.qcrild2
+
+on property:dev.bootcomplete=1 && property:persist.froggerpro.zram.enabled=1 && property:persist.froggerpro.zram.size=2G
+    swapon_all /odm/etc/fstab.zram.2g
+
+on property:dev.bootcomplete=1 && property:persist.froggerpro.zram.enabled=1 && property:persist.froggerpro.zram.size=4G
+    swapon_all /odm/etc/fstab.zram.4g
+
+on property:dev.bootcomplete=1 && property:persist.froggerpro.zram.enabled=1 && property:persist.froggerpro.zram.size=6G
+    swapon_all /odm/etc/fstab.zram.6g

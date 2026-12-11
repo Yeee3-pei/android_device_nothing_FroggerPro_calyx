@@ -17,10 +17,30 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
+    name: "fstab.zram.2g",
+    src: "fstab.zram.2g",
+    device_specific: true,
+}
+
+prebuilt_etc {
+    name: "fstab.zram.6g",
+    src: "fstab.zram.6g",
+    device_specific: true,
+}
+
+prebuilt_etc {
     name: "init.froggerpro.rc",
     src: "init.froggerpro.rc",
     sub_dir: "init",
     vendor: true,
+}
+
+prebuilt_etc {
+    name: "init.froggerpro.zram.rc",
+    src: "init.froggerpro.zram.rc",
+    sub_dir: "init",
+    // system partition: this device's init never parses /system_ext/etc/init
+    // (proved: ctl.start of a service defined there -> "Could not find").
 }
 
 prebuilt_etc {

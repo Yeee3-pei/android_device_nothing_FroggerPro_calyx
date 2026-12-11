@@ -2,7 +2,6 @@
 product_overlay/partition_order.xml
 product_overlay_excluded/
 prebuilt_missing/
-proprietary-firmware.txt
 # scratch backups from the bring-up sessions
 *.bak*
 *.keep*

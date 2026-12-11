@@ -14,3 +14,8 @@ $(if $(wildcard vendor/lineage-priv/keys/keys.mk),,$(warning vendor/lineage-priv
 -include vendor/lineage-priv/keys/keys.mk
 
 PRODUCT_NAME := calyx_FroggerPro
+
+# AOSP languages_default.mk ships pseudo-locale test entries (en_XA, ar_XB) and
+# languages_full.mk adds en_XC. They render in the user-facing language picker as
+# garbled test strings (e.g. "[Éŋglïšh one two]") and have no place in a release.
+PRODUCT_LOCALES := $(filter-out en_XA ar_XB en_XC,$(PRODUCT_LOCALES))

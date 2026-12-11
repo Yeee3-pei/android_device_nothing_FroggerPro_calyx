@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tier_title">Privacy-Stufe</string>
+    <string name="tier_summary">Wendet jeweils einen Satz Schalter auf einmal an; einzelne Schalter unten können übersteuern</string>
+    <string-array name="tier_entries">
+        <item>Minimal (aktuellen Zustand beibehalten; keine Änderungen am System)</item>
+        <item>Standard (AGPS aus + Werbe-Framework aus + nur Geräteortung + Scans aus + NFC aus)</item>
+        <item>Streng (Standard + Captive-Portal-Prüfung aus + USB-ADB aus + automatische Zeit aus)</item>
+        <item>Benutzerdefiniert (wird nicht automatisch angewendet; Schalter unten manuell einstellen)</item>
+    </string-array>
+    <string name="app_language_title">App-Sprache</string>
+    <string name="app_language_summary">Öffnet die systemweite Sprachauswahl pro App; Englisch ist die Standardsprache, die App folgt standardmäßig der Systemsprache.</string>
+    <string name="cat_privacy_dashboard">Privacy-Dashboard (Klasse B)</string>
+    <string name="cat_network">Netzwerk / Zeit</string>
+    <string name="cat_location">Standort</string>
+    <string name="cat_sensors">Sensoren</string>
+    <string name="cat_radio">Funk</string>
+    <string name="cat_ads">Werbe-Framework</string>
+    <string name="cat_logs">Protokollierung</string>
+    <string name="privacy_dashboard_title">System-Privacy-Dashboard öffnen</string>
+    <string name="privacy_dashboard_summary">Kamera-, Mikrofon- und Standortberechtigung jeder App anzeigen / anpassen (wird von der Plattform-Oberfläche verwaltet)</string>
+    <string name="stats_off_title">LineageOS-Statistikübermittlung deaktivieren</string>
+    <string name="stats_off_summary">stats_collection=0 deaktiviert sie; Standard im Quellbaum ist aktiviert</string>
+    <string name="captive_portal_title">Netzwerk-Probing deaktivieren (Captive-Portal-Prüfung)</string>
+    <string name="captive_portal_summary">Das System verbindet sich nicht mehr automatisch, um zu prüfen, ob das Gateway den Traffic abfängt. Nebeneffekt: Login-Seiten öffentlicher WLANs erscheinen nicht mehr automatisch, bitte den Browser manuell öffnen.</string>
+    <string name="private_dns_title">Privates DNS (DoT)</string>
+    <string name="private_dns_summary">Verwendet einen DNS-over-TLS-Hostnamen. Nebeneffekt: DNS schlägt fehl, wenn dieser Host nicht erreichbar ist.</string>
+    <string name="private_dns_host_title">DoT-Hostname</string>
+    <string name="agps_title">Netzwerkunterstützte Ortung deaktivieren (AGPS / XTRA)</string>
+    <string name="agps_summary">Wenn aus, lädt das System nicht mehr das Qualcomm-XTRA-Almanac herunter (keine Verbindung mehr zu time.xtracloud.net). Betrifft nur die Netzwerkunterstützung; eigenständiges GPS funktioniert weiter; Notrufe erzwingen die Aktivierung. Prüfen: adb shell settings get global assisted_gps_enabled</string>
+    <string name="adb_title">USB-ADB deaktivieren</string>
+    <string name="adb_summary">Wenn aus, wird der ADB-Debug-Kanal beim Einstecken von USB nicht mehr automatisch aktiviert. Prüfen: adb shell settings get global adb_enabled</string>
+    <string name="ntp_title">NTP-Zeitserver</string>
+    <string name="ntp_summary">Leer lassen, um den Systemstandard zu verwenden (AOSP nutzt standardmäßig pool.ntp.org). Sie können einen selbst gehosteten oder LAN-NTP-Server eintragen, um externe Verbindungen zu reduzieren. Prüfen: adb shell settings get global ntp_server</string>
+    <string name="auto_time_title">Automatische Zeit / Zeitzone deaktivieren</string>
+    <string name="auto_time_summary">Wenn aus, korrigiert das System die Zeit nicht mehr über NTP / das Mobilfunknetz (weniger externe Anfragen). Nebeneffekt: Die Zeit muss manuell gesetzt werden. Prüfen: adb shell settings get global auto_time</string>
+    <string name="location_title">Standort</string>
+    <string name="location_summary">Aus schreibt location_mode=0 (Standort vollständig deaktiviert). Ein schreibt die unten gewählte Genauigkeit. Prüfen: adb shell settings get secure location_mode</string>
+    <string name="location_accuracy_title">Standortgenauigkeit</string>
+    <string name="location_accuracy_high">Hohe Genauigkeit</string>
+    <string name="location_accuracy_device_only">Nur Gerät (nur GPS)</string>
+    <string name="wifi_scan_title">Dauerhaft verfügbaren WLAN-Scan deaktivieren</string>
+    <string name="wifi_scan_summary">Wenn aus, wird auch bei ausgeschaltetem WLAN nicht mehr weiter gescannt (Scanergebnisse können zur Ortung genutzt werden). Prüfen: adb shell settings get global wifi_scan_always_enabled</string>
+    <string name="ble_scan_title">Dauerhaft verfügbaren Bluetooth-Scan deaktivieren</string>
+    <string name="ble_scan_summary">Wenn aus, wird Bluetooth-Low-Energy nicht mehr dauerhaft gescannt (kann zur Nähebestimmung genutzt werden). Prüfen: adb shell settings get global ble_scan_always_enabled</string>
+    <string name="sensor_privacy_title">Kamera / Mikrofon blockieren (Systemebene)</string>
+    <string name="sensor_privacy_summary">Dieser Schalter gehört zur Plattform (die Kamera/Mikrofon-Schnelleinstellungen). Diese App kann die nötige Berechtigung nicht halten: protectionLevel von MANAGE_SENSOR_PRIVACY ist internal|installer|role, daher gewährt sie weder die Privileged-Allowlist noch eine Plattform-Signatur. Tippen öffnet stattdessen die Systemdatenschutzeinstellungen. Prüfen: adb shell dumpsys sensor_privacy</string>
+    <string name="sensor_privacy_note_title">Warum diese App den Kamera/Mikrofon-Schalter nicht bereitstellt</string>
+    <string name="sensor_privacy_note_summary">Der An/Aus-Zustand von Kamera/Mikrofon liegt im PersistedState-XML des SensorPrivacyService, nicht als Settings-Eintrag, und seine Änderung erfordert MANAGE_SENSOR_PRIVACY (protectionLevel internal|installer|role). Auch einer privilegierten plattform-signierten App wird sie nicht gewährt, daher würde jeder lokale Schalter stills nichts tun. Die App verlinkt deshalb auf die Datenschutzseite der Plattform, die als einzige den Zustand verwaltet.</string>
+    <string name="nfc_title">NFC deaktivieren</string>
+    <string name="nfc_summary">Wenn aus, werden NFC-Tags / Erkennung in Reichweite nicht mehr gelesen (geringere passive Angriffsfläche). Prüfen: adb shell settings get global nfc_on</string>
+    <string name="adservices_title">Werbe-Framework deaktivieren (AdServices)</string>
+    <string name="adservices_summary">AOSP enthält com.android.adservices (Werbe-APIs wie Topics / FLEDGE). Standardmäßig deaktiviert. Prüfen: adb shell device_config get adservices adservice_enabled</string>
+    <string name="logcatd_title">Status von dauerhaftem logcatd (Logs beim Start auf Disk schreiben)</string>
+    <string name="logcatd_summary">Nur-Lese-Information; kein Schalter.</string>
+    <string name="logcatd_note_title">Warum logcatd nur den Status anzeigen kann</string>
+    <string name="logcatd_note_summary">Diese App läuft derzeit nicht in der system_app-Domäne, daher erlaubt SELinux nicht das direkte Schreiben von persist.logd.logpersistd. Um sie innerhalb der App umzuschalten, fügen Sie set_prop(system_app, logpersistd_logging_prop) zur Geräte-SEPolicy hinzu und führen Sie diese App als android.uid.system aus. Hier wird bewusst nur der Status angezeigt und kein vorgetäuschter Schalter angeboten.</string>
+    <string name="readonly_cat_title">Nur-Lese-Hinweise (in der App nicht änderbar)</string>
+    <string name="adb_secure_title">ADB ohne Autorisierung (ro.adb.secure)</string>
+    <string name="adb_secure_summary">ro.*-Eigenschaften können nur zur Build-Zeit gesetzt werden. Aktueller Wert: adb shell getprop ro.adb.secure (0 = keine Autorisierung beim Einstecken von USB, unsicherer; für den Privacy-Build wird empfohlen, zur Build-Zeit 1 zu setzen)</string>
+    <string name="vendor_title">Telemetrie-Komponenten des Anbieters (diagzn / psiclient / wifilearner / perfd)</string>
+    <string name="vendor_summary">Klasse C: als init-Dienst gestartet; ein Stopp zur Laufzeit erfordert Root. Der Ansatz ist, sie zur Privacy-Build-Zeit aus der Blob-Kopierliste zu entfernen; nach dem Entfernen Anrufe / mobile Daten / Signal auf einem echten Gerät prüfen.</string>
+    <string name="kernel_title">Kernel-Härtungsparameter (dmesg_restrict / perf_event_paranoid)</string>
+    <string name="kernel_summary">Klasse C (/proc/sys-Schreibzugriffe erfordern Root). Aktueller Zustand auf diesem Gerät: dmesg_restrict=0 (jede App kann das Kernel-Log lesen), perf_event_paranoid=-1 (Performance-Events vollständig offen). Für den Privacy-Build wird empfohlen, zur Build-Zeit 1 und 2/3 zu setzen. Prüfen: adb shell cat /proc/sys/kernel/dmesg_restrict</string>
+    <string name="updater_title">LineageOS-Updater (externe Anfrage)</string>
+    <string name="updater_summary">org.lineageos.updater ist vorhanden und fragt die LineageOS-API nach neuen Versionen ab (eine externe Verbindung). Derzeit kein Laufzeitschalter; Sie können diese App in den Systemeinstellungen deaktivieren oder der Privacy-Build kann sie entfernen.</string>
+    <string name="mac_title">Status der WLAN-MAC-Randomisierung</string>
+    <string name="mac_summary">Auf diesem Gerät gemessen: Verbindungen verwenden eine randomisierte MAC (useRandomizedMac=true), und die Hardware unterstützt CONNECTED_RAND_MAC. Dies ist ein positiver Ist-Zustand, daher kein Schalter nötig. Prüfen: adb shell dumpsys wifi | grep -i mac</string>
+    <string name="widevine_title">Widevine-DRM (com.google.android.widevine)</string>
+    <string name="widevine_summary">Klasse C: proprietäres Google-APEX ohne Mechanismus zur Laufzeit-Deaktivierung. Der Preis der Entfernung ist, dass DRM-Wiedergabe wie Netflix / Disney+ nicht mehr funktioniert. Empfohlen werden zwei Varianten, zwischen denen der Nutzer wählen kann.</string>
+    <string name="verify_hint">Jeder Schalter entspricht einer echten Systemeinstellung; jede Beschreibung enthält einen nachvollziehbaren adb-Prüfbefehl.</string>
+    <string name="privacy_dashboard_unavailable">Dieses Gerät hat keine verfügbare Privacy-Dashboard-Ansicht</string>
+    <string name="agps_write_failed">Schreiben der AGPS-Einstellung fehlgeschlagen (siehe Prüfbefehl in der Beschreibung)</string>
+    <string name="adb_write_failed">Schreiben der USB-ADB-Einstellung fehlgeschlagen (siehe Prüfbefehl in der Beschreibung)</string>
+    <string name="adservices_write_failed">Werbe-Framework-Einstellung fehlgeschlagen: kein WRITE_DEVICE_CONFIG oder DeviceConfig nicht verfügbar</string>
+    <string name="location_mode_write_failed">Schreiben des Standortmodus fehlgeschlagen</string>
+    <string name="location_accuracy_write_failed">Schreiben der Standortgenauigkeit fehlgeschlagen</string>
+    <string name="nfc_write_failed">Schreiben der NFC-Einstellung fehlgeschlagen</string>
+    <string name="wifi_scan_write_failed">Schreiben der WLAN-Scan-Einstellung fehlgeschlagen</string>
+    <string name="ble_scan_write_failed">Schreiben der Bluetooth-Scan-Einstellung fehlgeschlagen</string>
+    <string name="ntp_server_error">NTP-Server: %1$s</string>
+    <string name="ntp_server_set">NTP-Server gesetzt; möglicherweise ist ein Neustart nötig, damit er wirksam wird</string>
+    <string name="auto_time_write_failed">Einstellung der automatischen Zeit / Zeitzone fehlgeschlagen</string>
+    <string name="agps_error">AGPS: %1$s</string>
+    <string name="adb_error">USB-ADB: %1$s</string>
+    <string name="location_mode_error">Standortmodus: %1$s</string>
+    <string name="captive_portal_error">Captive Portal: %1$s</string>
+    <string name="private_dns_error">Privates DNS: %1$s</string>
+    <string name="dot_hostname_error">DoT-Hostname: %1$s</string>
+    <string name="tier_custom_notice">„Benutzerdefiniert“ wendet keine Einstellungen automatisch an; Schalter unten manuell einstellen</string>
+    <string name="tier_minimal_notice">„Minimal“ behält den aktuellen Zustand bei und ändert keine Systemeinstellungen</string>
+    <string name="tier_failed">Stufe „%1$s“ hatte Einzelfehler: %2$s (mit adb-Befehl aus der Beschreibung prüfen)</string>
+    <string name="tier_applied">Stufe „%1$s“ angewendet</string>
+    <string name="agps_value_note">(0 = Netzwerkunterstützung deaktiviert)</string>
+    <string name="adservices_unreadable">\nAktuell: nicht lesbar (DeviceConfig-API nicht verfügbar)</string>
+    <string name="stats_disabled">(deaktiviert)</string>
+    <string name="stats_on_recommend_off">(an; Deaktivierung empfohlen)</string>
+    <string name="stats_tree_default_note">\nDer Standard im Quellbaum ist true, daher schaltet sie sich nach dem Deaktivieren nicht selbst wieder ein</string>
+    <string name="logpersistd_empty_note">(leer / nicht gesetzt, bedeutet meist nicht aktiviert)</string>
+    <string name="logpersistd_readonly_note">\n(nur lesbar: Ergänzung der Geräte-SEPolicy nötig: %1$s)</string>
+    <string name="location_mode_note"> (0=aus / 1=nur Gerät / 3=hohe Genauigkeit)</string>
+    <string name="ntp_reboot_note">\nHinweis: Die Änderung erfordert möglicherweise einen Neustart, um wirksam zu werden</string>
+</resources>

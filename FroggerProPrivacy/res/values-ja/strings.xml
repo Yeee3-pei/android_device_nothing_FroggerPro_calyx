@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tier_title">プライバシーレベル</string>
+    <string name="tier_summary">いずれか 1 つのプリセットを同時に適用します。下の個別スイッチで上書きできます</string>
+    <string-array name="tier_entries">
+        <item>最小（現在の状態を維持。システムを変更しません）</item>
+        <item>標準（AGPS オフ + 広告フレームワーク オフ + 端末のみ測位 + スキャン オフ + NFC オフ）</item>
+        <item>厳格（標準 + ポータルチェック オフ + USB ADB オフ + 自動時刻 オフ）</item>
+        <item>カスタム（自動適用されません。下のスイッチを手動で調整してください）</item>
+    </string-array>
+    <string name="app_language_title">アプリの言語</string>
+    <string name="app_language_summary">アプリごとのシステム言語設定画面を開きます。英語が既定で、アプリは既定ではシステム言語に従います。</string>
+    <string name="cat_privacy_dashboard">プライバシーダッシュボード（クラス B）</string>
+    <string name="cat_network">ネットワーク / 時刻</string>
+    <string name="cat_location">位置情報</string>
+    <string name="cat_sensors">センサー</string>
+    <string name="cat_radio">無線</string>
+    <string name="cat_ads">広告フレームワーク</string>
+    <string name="cat_logs">ログ記録</string>
+    <string name="privacy_dashboard_title">システムのプライバシーダッシュボードを開く</string>
+    <string name="privacy_dashboard_summary">各アプリのカメラ、マイク、位置情報の権限を確認・調整します（プラットフォーム UI が担当）</string>
+    <string name="stats_off_title">LineageOS の統計送信を無効化</string>
+    <string name="stats_off_summary">stats_collection=0 で無効化されます。ソースデフォルトは有効です</string>
+    <string name="captive_portal_title">ネットワークプロービングを無効化（ポータルチェック）</string>
+    <string name="captive_portal_summary">ゲートウェイが通信を傍受していないか確認するため、システムが自動接続しなくなります。副作用：公共 Wi-Fi のログインページが自動表示されなくなるため、ブラウザを手動で開いてください。</string>
+    <string name="private_dns_title">プライベート DNS（DoT）</string>
+    <string name="private_dns_summary">DNS-over-TLS のホスト名を使用します。副作用：そのホストが利用できない場合 DNS が失敗します。</string>
+    <string name="private_dns_host_title">DoT ホスト名</string>
+    <string name="agps_title">ネットワーク補助測位を無効化（AGPS / XTRA）</string>
+    <string name="agps_summary">オフにすると、システムは Qualcomm XTRA アルマナックをダウンロードしなくなります（time.xtracloud.net への接続がなくなります）。ネットワーク補助のみに影響し、単独 GPS は動作を継続します。緊急通報時は強制オンになります。確認：adb shell settings get global assisted_gps_enabled</string>
+    <string name="adb_title">USB ADB を無効化</string>
+    <string name="adb_summary">オフにすると、USB 接続時に ADB デバッグチャネルが自動で有効にならなくなります。確認：adb shell settings get global adb_enabled</string>
+    <string name="ntp_title">NTP タイムサーバー</string>
+    <string name="ntp_summary">空欄の場合はシステム既定を使用します（AOSP 既定は pool.ntp.org）。自己運用や LAN 内の NTP サーバーを指定して外部接続を減らせます。確認：adb shell settings get global ntp_server</string>
+    <string name="auto_time_title">時刻・タイムゾーンの自動設定を無効化</string>
+    <string name="auto_time_summary">オフにすると、システムは NTP や携帯電話網経由で時刻を補正しなくなります（外部クエリの削減）。副作用：時刻を手動で設定する必要があります。確認：adb shell settings get global auto_time</string>
+    <string name="location_title">位置情報</string>
+    <string name="location_summary">オフは location_mode=0（位置情報を完全に無効化）を書き込みます。オンは下で選択した精度を書き込みます。確認：adb shell settings get secure location_mode</string>
+    <string name="location_accuracy_title">位置情報の精度</string>
+    <string name="location_accuracy_high">高精度</string>
+    <string name="location_accuracy_device_only">端末のみ（GPS のみ）</string>
+    <string name="wifi_scan_title">常時 Wi-Fi スキャンを無効化</string>
+    <string name="wifi_scan_summary">オフにすると、Wi-Fi オフでもスキャンが継続されなくなります（スキャン結果は位置推定に使われ得ます）。確認：adb shell settings get global wifi_scan_always_enabled</string>
+    <string name="ble_scan_title">常時 Bluetooth スキャンを無効化</string>
+    <string name="ble_scan_summary">オフにすると、Bluetooth Low Energy のスキャンが継続されなくなります（近接推定に使われ得ます）。確認：adb shell settings get global ble_scan_always_enabled</string>
+    <string name="sensor_privacy_title">カメラ / マイクのブロック（システムレベル）</string>
+    <string name="sensor_privacy_summary">このスイッチはプラットフォームの所有です（カメラ/マイクの情報パネル）。本アプリは必要な権限を保持できません：MANAGE_SENSOR_PRIVACY の protectionLevel は internal|installer|role のため、特権許可リストでもプラットフォーム署名でも付与されません。タップすると代わりにシステムのプライバシー設定が開きます。確認：adb shell dumpsys sensor_privacy</string>
+    <string name="sensor_privacy_note_title">本アプリがカメラ/マイク スイッチを提供しない理由</string>
+    <string name="sensor_privacy_note_summary">カメラ/マイクの入切状態は SensorPrivacyService の PersistedState XML に保存され、Settings の行としては存在しません。変更には MANAGE_SENSOR_PRIVACY（protectionLevel internal|installer|role）が必要で、特権のプラットフォーム署名アプリにもやはり付与されないため、ローカルなスイッチを作っても何も起きません。したがって本アプリは、状態を所有する唯一の画面であるプラットフォームのプライバシー画面へリンクします。</string>
+    <string name="nfc_title">NFC を無効化</string>
+    <string name="nfc_summary">オフにすると、付近の NFC タグ / 検出の読み取りが停止します（受動的な露出面を縮小）。確認：adb shell settings get global nfc_on</string>
+    <string name="adservices_title">広告フレームワークを無効化（AdServices）</string>
+    <string name="adservices_summary">AOSP には com.android.adservices（Topics / FLEDGE などの広告 API）が含まれます。既定で無効です。確認：adb shell device_config get adservices adservice_enabled</string>
+    <string name="logcatd_title">常駐 logcatd（起動時ログのディスク書き出し）の状態</string>
+    <string name="logcatd_summary">読み取り専用の情報で、スイッチではありません。</string>
+    <string name="logcatd_note_title">logcatd が状態表示のみ可能な理由</string>
+    <string name="logcatd_note_summary">本アプリは現在 system_app ドメインではないため、SELinux が persist.logd.logpersistd への直接書き込みを許可しません。アプリ内で切替するには、デバイス SEPolicy に set_prop(system_app, logpersistd_logging_prop) を追加し、本アプリを android.uid.system として実行してください。ここでは意図的に状態表示のみに留め、見かけだけのスイッチを提供していません。</string>
+    <string name="readonly_cat_title">読み取り専用ノート（アプリでは変更不可）</string>
+    <string name="adb_secure_title">認可なしの ADB（ro.adb.secure）</string>
+    <string name="adb_secure_summary">ro.* プロパティはビルド時のみ設定できます。現在の値：adb shell getprop ro.adb.secure（0 = USB 接続時に認可不要、安全性は低め。プライバシービルドではビルド時に 1 を設定推奨）</string>
+    <string name="vendor_title">ベンダーのテレメトリコンポーネント（diagzn / psiclient / wifilearner / perfd）</string>
+    <string name="vendor_summary">クラス C：init サービスとして起動され、実行時の停止には root が必要です。方針はプライバシービルド時に blob コピーリストから削除することで、削除後は実機で通話 / モバイルデータ / 電波強度を確認してください。</string>
+    <string name="kernel_title">カーネル強化パラメータ（dmesg_restrict / perf_event_paranoid）</string>
+    <string name="kernel_summary">クラス C（/proc/sys への書き込みは root が必要）。本機の現状：dmesg_restrict=0（任意のアプリがカーネルログを読める）、perf_event_paranoid=-1（パフォーマンスイベントが全面開放）。プライバシービルドではビルド時に 1 と 2/3 の設定を推奨。確認：adb shell cat /proc/sys/kernel/dmesg_restrict</string>
+    <string name="updater_title">LineageOS アップデータ（外部クエリ）</string>
+    <string name="updater_summary">org.lineageos.updater が存在し、LineageOS API に新バージョンを問い合わせます（外部接続）。実行時のスイッチは現在なく、システム設定で該当アプリを無効化するか、プライバシービルドで削除できます。</string>
+    <string name="mac_title">Wi-Fi MAC ランダム化の状態</string>
+    <string name="mac_summary">本機で実測：接続はランダム化 MAC を使用（useRandomizedMac=true）し、ハードウェアは CONNECTED_RAND_MAC に対応しています。良好な現状のためスイッチ不要です。確認：adb shell dumpsys wifi | grep -i mac</string>
+    <string name="widevine_title">Widevine DRM（com.google.android.widevine）</string>
+    <string name="widevine_summary">クラス C：Google 独自の APEX で、実行時の無効化機構がありません。削除の代償は Netflix / Disney+ などの DRM 再生が動作しなくなることです。2 種類のバリアントを用意しユーザーに選択させることを推奨します。</string>
+    <string name="verify_hint">すべてのスイッチは実際のシステム設定に対応し、各説明には再現可能な adb 確認コマンドが含まれます。</string>
+    <string name="privacy_dashboard_unavailable">このデバイスには利用可能なプライバシーダッシュボード画面がありません</string>
+    <string name="agps_write_failed">AGPS 設定の書き込みに失敗しました（説明内の確認コマンドを参照）</string>
+    <string name="adb_write_failed">USB ADB 設定の書き込みに失敗しました（説明内の確認コマンドを参照）</string>
+    <string name="adservices_write_failed">広告フレームワーク設定に失敗：WRITE_DEVICE_CONFIG がないか、DeviceConfig が利用できません</string>
+    <string name="location_mode_write_failed">位置情報モードの書き込みに失敗しました</string>
+    <string name="location_accuracy_write_failed">位置情報精度の書き込みに失敗しました</string>
+    <string name="nfc_write_failed">NFC 設定の書き込みに失敗しました</string>
+    <string name="wifi_scan_write_failed">Wi-Fi スキャン設定の書き込みに失敗しました</string>
+    <string name="ble_scan_write_failed">Bluetooth スキャン設定の書き込みに失敗しました</string>
+    <string name="ntp_server_error">NTP サーバー：%1$s</string>
+    <string name="ntp_server_set">NTP サーバーを設定しました。反映には再起動が必要になる場合があります</string>
+    <string name="auto_time_write_failed">自動時刻 / タイムゾーンの設定に失敗しました</string>
+    <string name="agps_error">AGPS：%1$s</string>
+    <string name="adb_error">USB ADB：%1$s</string>
+    <string name="location_mode_error">位置情報モード：%1$s</string>
+    <string name="captive_portal_error">ポータル：%1$s</string>
+    <string name="private_dns_error">プライベート DNS：%1$s</string>
+    <string name="dot_hostname_error">DoT ホスト名：%1$s</string>
+    <string name="tier_custom_notice">「カスタム」は設定を自動適用しません。下のスイッチを手動で調整してください</string>
+    <string name="tier_minimal_notice">「最小」は現在の状態を維持し、システム設定を変更しません</string>
+    <string name="tier_failed">レベル「%1$s」で一部の項目が失敗しました：%2$s（説明内の adb コマンドで確認してください）</string>
+    <string name="tier_applied">レベル「%1$s」を適用しました</string>
+    <string name="agps_value_note">（0 = ネットワーク補助は無効）</string>
+    <string name="adservices_unreadable">\n現在：読み取り不可（DeviceConfig API が利用できません）</string>
+    <string name="stats_disabled">（無効）</string>
+    <string name="stats_on_recommend_off">（オン。無効化を推奨）</string>
+    <string name="stats_tree_default_note">\nソースデフォルトは true のため、一度オフにすれば自動で再びオンにはなりません</string>
+    <string name="logpersistd_empty_note">（空 / 未設定、通常は未有効化を意味します）</string>
+    <string name="logpersistd_readonly_note">\n（読み取り専用：デバイス SEPolicy への追加が必要です：%1$s）</string>
+    <string name="location_mode_note">（0=オフ / 1=端末のみ / 3=高精度）</string>
+    <string name="ntp_reboot_note">\n注意：反映に再起動が必要な場合があります</string>
+</resources>

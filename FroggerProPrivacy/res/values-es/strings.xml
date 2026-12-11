@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tier_title">Nivel de privacidad</string>
+    <string name="tier_summary">Aplica un conjunto de interruptores a la vez; los interruptores individuales de abajo pueden anularlo</string>
+    <string-array name="tier_entries">
+        <item>Mínimo (mantiene el estado actual; no realiza cambios en el sistema)</item>
+        <item>Estándar (AGPS desactivado + marco publicitario desactivado + solo ubicación por dispositivo + escaneos desactivados + NFC desactivado)</item>
+        <item>Estricto (Estándar + comprobación de portal cautivo desactivada + ADB USB desactivado + hora automática desactivada)</item>
+        <item>Personalizado (no se aplica automáticamente; ajusta los interruptores de abajo manualmente)</item>
+    </string-array>
+    <string name="app_language_title">Idioma de la aplicación</string>
+    <string name="app_language_summary">Abre la pantalla del sistema de idioma por aplicación; el inglés es el idioma predeterminado y la aplicación sigue el idioma del sistema de forma predeterminada.</string>
+    <string name="cat_privacy_dashboard">Panel de privacidad (clase B)</string>
+    <string name="cat_network">Red / hora</string>
+    <string name="cat_location">Ubicación</string>
+    <string name="cat_sensors">Sensores</string>
+    <string name="cat_radio">Radio</string>
+    <string name="cat_ads">Marco publicitario</string>
+    <string name="cat_logs">Registro</string>
+    <string name="privacy_dashboard_title">Abrir el panel de privacidad del sistema</string>
+    <string name="privacy_dashboard_summary">Ver / ajustar los permisos de cámara, micrófono y ubicación de cada aplicación (lo gestiona la interfaz de la plataforma)</string>
+    <string name="stats_off_title">Desactivar el envío de estadísticas de LineageOS</string>
+    <string name="stats_off_summary">stats_collection=0 lo desactiva; el valor predeterminado del árbol es activado</string>
+    <string name="captive_portal_title">Desactivar la exploración de red (comprobación de portal cautivo)</string>
+    <string name="captive_portal_summary">El sistema ya no se conecta automáticamente para comprobar si la pasarela intercepta el tráfico. Efecto secundario: las páginas de inicio de sesión de Wi-Fi públicas no aparecerán automáticamente; abre el navegador manualmente.</string>
+    <string name="private_dns_title">DNS privado (DoT)</string>
+    <string name="private_dns_summary">Usa un nombre de host DNS-over-TLS. Efecto secundario: DNS falla cuando ese host no está disponible.</string>
+    <string name="private_dns_host_title">Nombre de host DoT</string>
+    <string name="agps_title">Desactivar la ubicación asistida por red (AGPS / XTRA)</string>
+    <string name="agps_summary">Cuando está desactivado, el sistema ya no descarga el almanaque Qualcomm XTRA (ya no se conecta a time.xtracloud.net). Solo afecta a la asistencia de red; el GPS independiente sigue funcionando; las llamadas de emergencia lo fuerzan. Verificar: adb shell settings get global assisted_gps_enabled</string>
+    <string name="adb_title">Desactivar ADB por USB</string>
+    <string name="adb_summary">Cuando está desactivado, conectar USB ya no habilita automáticamente el canal de depuración ADB. Verificar: adb shell settings get global adb_enabled</string>
+    <string name="ntp_title">Servidor de tiempo NTP</string>
+    <string name="ntp_summary">Déjalo vacío para usar el predeterminado del sistema (AOSP usa pool.ntp.org por defecto). Puedes indicar un servidor NTP propio o de red local para reducir conexiones externas. Verificar: adb shell settings get global ntp_server</string>
+    <string name="auto_time_title">Desactivar hora / zona horaria automáticas</string>
+    <string name="auto_time_summary">Cuando está desactivado, el sistema ya no corrige la hora mediante NTP / la red del operador (menos consultas externas). Efecto secundario: la hora debe ajustarse manualmente. Verificar: adb shell settings get global auto_time</string>
+    <string name="location_title">Ubicación</string>
+    <string name="location_summary">Desactivado escribe location_mode=0 (ubicación totalmente desactivada). Activado escribe la precisión seleccionada abajo. Verificar: adb shell settings get secure location_mode</string>
+    <string name="location_accuracy_title">Precisión de ubicación</string>
+    <string name="location_accuracy_high">Precisión alta</string>
+    <string name="location_accuracy_device_only">Solo dispositivo (solo GPS)</string>
+    <string name="wifi_scan_title">Desactivar el escaneo de Wi-Fi siempre disponible</string>
+    <string name="wifi_scan_summary">Cuando está desactivado, el escaneo no continúa aunque el Wi-Fi esté apagado (los resultados de escaneo pueden usarse para estimar la ubicación). Verificar: adb shell settings get global wifi_scan_always_enabled</string>
+    <string name="ble_scan_title">Desactivar el escaneo de Bluetooth siempre disponible</string>
+    <string name="ble_scan_summary">Cuando está desactivado, el escaneo de Bluetooth Low Energy no continúa (puede usarse para estimar proximidad). Verificar: adb shell settings get global ble_scan_always_enabled</string>
+    <string name="sensor_privacy_title">Bloqueo de cámara / micrófono (nivel de sistema)</string>
+    <string name="sensor_privacy_summary">Este interruptor pertenece a la plataforma (los ajustes rápidos de cámara/micrófono). Esta aplicación no puede poseer el permiso necesario: el protectionLevel de MANAGE_SENSOR_PRIVACY es internal|installer|role, por lo que ni la lista blanca de privilegiadas ni una firma de plataforma lo otorgan. Al tocarlo abre la configuración de privacidad del sistema. Verificar: adb shell dumpsys sensor_privacy</string>
+    <string name="sensor_privacy_note_title">Por qué esta aplicación no ofrece el interruptor de cámara/micrófono</string>
+    <string name="sensor_privacy_note_summary">El estado de encendido/apagado de cámara/micrófono reside en el XML PersistedState de SensorPrivacyService, no como una fila de Settings, y modificarlo requiere MANAGE_SENSOR_PRIVACY (protectionLevel internal|installer|role). Tampoco se lo conceden a una aplicación firmada con la plataforma, así que cualquier interruptor local no haría nada silenciosamente. Por ello la aplicación enlaza a la pantalla de privacidad de la plataforma, la única que posee el estado.</string>
+    <string name="nfc_title">Desactivar NFC</string>
+    <string name="nfc_summary">Cuando está desactivado, ya no se leen etiquetas NFC / detección cercanas (menor superficie de exposición pasiva). Verificar: adb shell settings get global nfc_on</string>
+    <string name="adservices_title">Desactivar el marco publicitario (AdServices)</string>
+    <string name="adservices_summary">AOSP incluye com.android.adservices (APIs publicitarias como Topics / FLEDGE). Desactivado por defecto. Verificar: adb shell device_config get adservices adservice_enabled</string>
+    <string name="logcatd_title">Estado de logcatd persistente (escribe registros al disco al arrancar)</string>
+    <string name="logcatd_summary">Información de solo lectura; no es un interruptor.</string>
+    <string name="logcatd_note_title">Por qué logcatd solo puede mostrar estado</string>
+    <string name="logcatd_note_summary">Esta aplicación no está actualmente en el dominio system_app, por lo que SELinux no permite escribir directamente en persist.logd.logpersistd. Para alternarlo desde la aplicación, añade set_prop(system_app, logpersistd_logging_prop) a la SEPolicy del dispositivo y ejecuta esta aplicación como android.uid.system. Aquí muestra intencionadamente solo el estado y no ofrece un interruptor falso.</string>
+    <string name="readonly_cat_title">Notas de solo lectura (no modificables en la aplicación)</string>
+    <string name="adb_secure_title">ADB sin autorización (ro.adb.secure)</string>
+    <string name="adb_secure_summary">Las propiedades ro.* solo pueden fijarse en tiempo de compilación. Valor actual: adb shell getprop ro.adb.secure (0 = sin autorización al conectar USB, menos seguro; para la compilación de privacidad se recomienda fijar 1 en tiempo de compilación)</string>
+    <string name="vendor_title">Componentes de telemetría del fabricante (diagzn / psiclient / wifilearner / perfd)</string>
+    <string name="vendor_summary">Clase C: iniciados como servicio de init; detenerlos en tiempo de ejecución requiere root. El enfoque es eliminarlos de la lista de copia de blobs en la compilación de privacidad; tras eliminarlos, verifica llamadas / datos móviles / señal en un dispositivo real.</string>
+    <string name="kernel_title">Parámetros de endurecimiento del kernel (dmesg_restrict / perf_event_paranoid)</string>
+    <string name="kernel_summary">Clase C (escribir en /proc/sys requiere root). Estado actual en este dispositivo: dmesg_restrict=0 (cualquier aplicación puede leer el registro del kernel), perf_event_paranoid=-1 (eventos de rendimiento totalmente abiertos). Para la compilación de privacidad se recomienda fijar 1 y 2/3 en tiempo de compilación. Verificar: adb shell cat /proc/sys/kernel/dmesg_restrict</string>
+    <string name="updater_title">Actualizador de LineageOS (consulta externa)</string>
+    <string name="updater_summary">org.lineageos.updater existe y consulta la API de LineageOS buscando nuevas versiones (una conexión externa). No hay interruptor en tiempo de ejecución; puedes desactivar esa aplicación en los ajustes del sistema o la compilación de privacidad puede eliminarla.</string>
+    <string name="mac_title">Estado de la aleatorización de MAC de Wi-Fi</string>
+    <string name="mac_summary">Medido en este dispositivo: las conexiones usan MAC aleatorizada (useRandomizedMac=true) y el hardware admite CONNECTED_RAND_MAC. Es un estado positivo actual, no se necesita interruptor. Verificar: adb shell dumpsys wifi | grep -i mac</string>
+    <string name="widevine_title">Widevine DRM (com.google.android.widevine)</string>
+    <string name="widevine_summary">Clase C: un APEX propietario de Google sin mecanismo de desactivación en tiempo de ejecución. El coste de eliminarlo es que la reproducción con DRM como Netflix / Disney+ deja de funcionar. Se recomienda ofrecer dos variantes y dejar que el usuario elija.</string>
+    <string name="verify_hint">Cada interruptor corresponde a un ajuste real del sistema; cada resumen incluye un comando de verificación adb reproducible.</string>
+    <string name="privacy_dashboard_unavailable">Este dispositivo no tiene una pantalla de panel de privacidad disponible</string>
+    <string name="agps_write_failed">Error al escribir el ajuste de AGPS (consulta el comando de verificación en el resumen)</string>
+    <string name="adb_write_failed">Error al escribir el ajuste de ADB USB (consulta el comando de verificación en el resumen)</string>
+    <string name="adservices_write_failed">Error al configurar el marco publicitario: falta WRITE_DEVICE_CONFIG o DeviceConfig no está disponible</string>
+    <string name="location_mode_write_failed">Error al escribir el modo de ubicación</string>
+    <string name="location_accuracy_write_failed">Error al escribir la precisión de ubicación</string>
+    <string name="nfc_write_failed">Error al escribir el ajuste de NFC</string>
+    <string name="wifi_scan_write_failed">Error al escribir el ajuste de escaneo de Wi-Fi</string>
+    <string name="ble_scan_write_failed">Error al escribir el ajuste de escaneo de Bluetooth</string>
+    <string name="ntp_server_error">Servidor NTP: %1$s</string>
+    <string name="ntp_server_set">Servidor NTP establecido; puede requerir reiniciar para surtir efecto</string>
+    <string name="auto_time_write_failed">Error al configurar la hora / zona horaria automáticas</string>
+    <string name="agps_error">AGPS: %1$s</string>
+    <string name="adb_error">ADB USB: %1$s</string>
+    <string name="location_mode_error">Modo de ubicación: %1$s</string>
+    <string name="captive_portal_error">Portal cautivo: %1$s</string>
+    <string name="private_dns_error">DNS privado: %1$s</string>
+    <string name="dot_hostname_error">Nombre de host DoT: %1$s</string>
+    <string name="tier_custom_notice">«Personalizado» no aplica ninguna configuración automáticamente; ajusta los interruptores de abajo manualmente</string>
+    <string name="tier_minimal_notice">«Mínimo» mantiene el estado actual y no cambia ningún ajuste del sistema</string>
+    <string name="tier_failed">El nivel «%1$s» tuvo fallos parciales: %2$s (confírmalo con el comando adb del resumen)</string>
+    <string name="tier_applied">Nivel «%1$s» aplicado</string>
+    <string name="agps_value_note">(0 = asistencia de red desactivada)</string>
+    <string name="adservices_unreadable">\nActual: ilegible (API de DeviceConfig no disponible)</string>
+    <string name="stats_disabled">(desactivado)</string>
+    <string name="stats_on_recommend_off">(activado; se recomienda desactivar)</string>
+    <string name="stats_tree_default_note">\nEl valor predeterminado del árbol es true, así que una vez desactivado no se reactivará solo</string>
+    <string name="logpersistd_empty_note">(vacío / sin establecer, normalmente significa no habilitado)</string>
+    <string name="logpersistd_readonly_note">\n(solo lectura: requiere añadir a la SEPolicy del dispositivo: %1$s)</string>
+    <string name="location_mode_note"> (0=desactivado / 1=solo dispositivo / 3=precisión alta)</string>
+    <string name="ntp_reboot_note">\nNota: el cambio puede requerir reiniciar para surtir efecto</string>
+</resources>

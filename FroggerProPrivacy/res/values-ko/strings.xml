@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tier_title">개인정보 보호 단계</string>
+    <string name="tier_summary">한 번에 한 조의 스위치를 적용합니다. 아래 개별 스위치로 재정의할 수 있습니다</string>
+    <string-array name="tier_entries">
+        <item>최소 (현재 상태 유지, 시스템 변경 없음)</item>
+        <item>표준 (AGPS 끔 + 광고 프레임워크 끔 + 기기 전용 측위 + 스캔 끔 + NFC 끔)</item>
+        <item>엄격 (표준 + 포털 검사 끔 + USB ADB 끔 + 자동 시간 끔)</item>
+        <item>사용자 정의 (자동 적용되지 않음, 아래 스위치를 수동으로 조절하세요)</item>
+    </string-array>
+    <string name="app_language_title">앱 언어</string>
+    <string name="app_language_summary">시스템의 앱별 언어 설정 화면을 엽니다. 기본값은 영어이며 앱은 기본적으로 시스템 언어를 따릅니다.</string>
+    <string name="cat_privacy_dashboard">개인정보 대시보드 (B등급)</string>
+    <string name="cat_network">네트워크 / 시간</string>
+    <string name="cat_location">위치</string>
+    <string name="cat_sensors">센서</string>
+    <string name="cat_radio">무선</string>
+    <string name="cat_ads">광고 프레임워크</string>
+    <string name="cat_logs">로깅</string>
+    <string name="privacy_dashboard_title">시스템 개인정보 대시보드 열기</string>
+    <string name="privacy_dashboard_summary">각 앱의 카메라, 마이크, 위치 권한을 확인 / 조정합니다 (플랫폼 UI가 담당)</string>
+    <string name="stats_off_title">LineageOS 통계 전송 비활성화</string>
+    <string name="stats_off_summary">stats_collection=0이면 비활성화됩니다. 트리 기본값은 활성화입니다</string>
+    <string name="captive_portal_title">네트워크 프로빙 비활성화 (포털 검사)</string>
+    <string name="captive_portal_summary">시스템이 게이트웨이의 트래픽 가로채기를 확인하러 자동으로 접속하지 않게 됩니다. 부작용: 공공 Wi-Fi 로그인 페이지가 자동으로 뜨지 않으므로 브라우저를 직접 여세요.</string>
+    <string name="private_dns_title">개인 DNS (DoT)</string>
+    <string name="private_dns_summary">DNS-over-TLS 호스트 이름을 사용합니다. 부작용: 해당 호스트를 쓸 수 없으면 DNS가 실패합니다.</string>
+    <string name="private_dns_host_title">DoT 호스트 이름</string>
+    <string name="agps_title">네트워크 지원 측위 비활성화 (AGPS / XTRA)</string>
+    <string name="agps_summary">끄면 시스템이 Qualcomm XTRA 알마낙을 내려받지 않습니다 (time.xtracloud.net 접속 없음). 네트워크 지원에만 영향이 있으며 단독 GPS는 계속 동작합니다. 긴급 통화 시 강제 켜집니다. 확인: adb shell settings get global assisted_gps_enabled</string>
+    <string name="adb_title">USB ADB 비활성화</string>
+    <string name="adb_summary">끄면 USB 연결 시 ADB 디버그 채널이 자동 활성화되지 않습니다. 확인: adb shell settings get global adb_enabled</string>
+    <string name="ntp_title">NTP 시간 서버</string>
+    <string name="ntp_summary">비워 두면 시스템 기본값을 사용합니다 (AOSP 기본은 pool.ntp.org). 자체 또는 LAN NTP 서버를 입력해 외부 연결을 줄일 수 있습니다. 확인: adb shell settings get global ntp_server</string>
+    <string name="auto_time_title">자동 시간 / 시간대 비활성화</string>
+    <string name="auto_time_summary">끄면 시스템이 NTP / 통신망으로 시간을 보정하지 않습니다 (외부 질의 감소). 부작용: 시간을 수동으로 설정해야 합니다. 확인: adb shell settings get global auto_time</string>
+    <string name="location_title">위치</string>
+    <string name="location_summary">끄기는 location_mode=0(위치 완전 비활성화)을 씁니다. 켜기는 아래 선택한 정확도를 씁니다. 확인: adb shell settings get secure location_mode</string>
+    <string name="location_accuracy_title">위치 정확도</string>
+    <string name="location_accuracy_high">정확도 높음</string>
+    <string name="location_accuracy_device_only">기기 전용 (GPS만)</string>
+    <string name="wifi_scan_title">항상 사용 가능한 Wi-Fi 스캔 비활성화</string>
+    <string name="wifi_scan_summary">끄면 Wi-Fi가 꺼져 있어도 스캔이 계속되지 않습니다 (스캔 결과는 위치 추정에 쓰일 수 있습니다). 확인: adb shell settings get global wifi_scan_always_enabled</string>
+    <string name="ble_scan_title">항상 사용 가능한 Bluetooth 스캔 비활성화</string>
+    <string name="ble_scan_summary">끄면 Bluetooth Low Energy 스캔이 계속되지 않습니다 (근접 추정에 쓰일 수 있습니다). 확인: adb shell settings get global ble_scan_always_enabled</string>
+    <string name="sensor_privacy_title">카메라 / 마이크 차단 (시스템 수준)</string>
+    <string name="sensor_privacy_summary">이 스위치는 플랫폼 소유입니다(카메라/마이크 빠른 설정 타일). 이 앱은 필요한 권한을 가질 수 없습니다: MANAGE_SENSOR_PRIVACY의 protectionLevel이 internal|installer|role이라 특권 허용 목록이나 플랫폼 서명으로도 부여되지 않습니다. 누르면 대신 시스템 개인정보 설정이 열립니다. 확인: adb shell dumpsys sensor_privacy</string>
+    <string name="sensor_privacy_note_title">이 앱이 카메라/마이크 스위치를 제공하지 않는 이유</string>
+    <string name="sensor_privacy_note_summary">카메라/마이크의 켜기/끄기 상태는 SensorPrivacyService의 PersistedState XML에 저장되며 Settings 항목이 아닙니다. 변경에는 MANAGE_SENSOR_PRIVACY(protectionLevel internal|installer|role)가 필요하고, 특권 플랫폼 서명 앱에도 부여되지 않아 로컬 스위치를 만들어도 조용히 아무 일도 일어나지 않습니다. 그래서 이 앱은 상태를 소유한 유일한 화면인 플랫폼 개인정보 화면으로 연결합니다.</string>
+    <string name="nfc_title">NFC 비활성화</string>
+    <string name="nfc_summary">끄면 근처 NFC 태그 / 인식을 더 이상 읽지 않습니다 (수동적 노출면 축소). 확인: adb shell settings get global nfc_on</string>
+    <string name="adservices_title">광고 프레임워크 비활성화 (AdServices)</string>
+    <string name="adservices_summary">AOSP에는 com.android.adservices(Topics / FLEDGE 등 광고 API)가 포함되어 있습니다. 기본값은 비활성화입니다. 확인: adb shell device_config get adservices adservice_enabled</string>
+    <string name="logcatd_title">상주 logcatd(부팅 시 로그 디스크 기록) 상태</string>
+    <string name="logcatd_summary">읽기 전용 정보이며 스위치가 아닙니다.</string>
+    <string name="logcatd_note_title">logcatd가 상태 표시만 가능한 이유</string>
+    <string name="logcatd_note_summary">이 앱은 현재 system_app 도메인이 아니므로 SELinux가 persist.logd.logpersistd 직접 쓰기를 허용하지 않습니다. 앱에서 전환하려면 디바이스 SEPolicy에 set_prop(system_app, logpersistd_logging_prop)를 추가하고 이 앱을 android.uid.system으로 실행하세요. 여기서는 의도적으로 상태만 표시하고 가짜 스위치를 제공하지 않습니다.</string>
+    <string name="readonly_cat_title">읽기 전용 안내 (앱에서 변경 불가)</string>
+    <string name="adb_secure_title">인증 없는 ADB (ro.adb.secure)</string>
+    <string name="adb_secure_summary">ro.* 속성은 빌드 시에만 설정할 수 있습니다. 현재 값: adb shell getprop ro.adb.secure (0 = USB 연결 시 인증 없음, 안전성 낮음. 개인정보 빌드에서는 빌드 시 1 설정 권장)</string>
+    <string name="vendor_title">제조사 텔레메트리 구성 요소 (diagzn / psiclient / wifilearner / perfd)</string>
+    <string name="vendor_summary">C등급: init 서비스로 시작되며 실행 중 중단에는 root가 필요합니다. 개인정보 빌드 시 blob 복사 목록에서 제거하는 방식이며, 제거 후에는 실기에서 통화 / 모바일 데이터 / 신호를 확인하세요.</string>
+    <string name="kernel_title">커널 강화 매개변수 (dmesg_restrict / perf_event_paranoid)</string>
+    <string name="kernel_summary">C등급 (/proc/sys 쓰기는 root 필요). 이 기기 현재 상태: dmesg_restrict=0(모든 앱이 커널 로그를 읽을 수 있음), perf_event_paranoid=-1(성능 이벤트 전면 개방). 개인정보 빌드에서는 빌드 시 1과 2/3 설정 권장. 확인: adb shell cat /proc/sys/kernel/dmesg_restrict</string>
+    <string name="updater_title">LineageOS 업데이트 (외부 질의)</string>
+    <string name="updater_summary">org.lineageos.updater가 존재하며 LineageOS API에 새 버전을 문의합니다(외부 연결). 현재 실행 중 스위치가 없습니다. 시스템 설정에서 해당 앱을 비활성화하거나 개인정보 빌드에서 제거할 수 있습니다.</string>
+    <string name="mac_title">Wi-Fi MAC 랜덤화 상태</string>
+    <string name="mac_summary">이 기기 실측: 연결은 랜덤화 MAC을 사용합니다(useRandomizedMac=true)이며 하드웨어는 CONNECTED_RAND_MAC을 지원합니다. 긍정적인 현재 상태이므로 스위치가 필요 없습니다. 확인: adb shell dumpsys wifi | grep -i mac</string>
+    <string name="widevine_title">Widevine DRM (com.google.android.widevine)</string>
+    <string name="widevine_summary">C등급: Google 독점 APEX로 실행 중 비활성화 수단이 없습니다. 제거의 대가는 Netflix / Disney+ 등 DRM 재생이 동작하지 않는 것입니다. 두 가지 변형을 제공해 사용자가 고르게 하는 것을 권장합니다.</string>
+    <string name="verify_hint">모든 스위치는 실제 시스템 설정에 대응하며, 각 설명에는 재현 가능한 adb 확인 명령이 포함되어 있습니다.</string>
+    <string name="privacy_dashboard_unavailable">이 기기에는 사용 가능한 개인정보 대시보드 화면이 없습니다</string>
+    <string name="agps_write_failed">AGPS 설정 쓰기 실패 (설명의 확인 명령 참고)</string>
+    <string name="adb_write_failed">USB ADB 설정 쓰기 실패 (설명의 확인 명령 참고)</string>
+    <string name="adservices_write_failed">광고 프레임워크 설정 실패: WRITE_DEVICE_CONFIG 없거나 DeviceConfig를 쓸 수 없음</string>
+    <string name="location_mode_write_failed">위치 모드 쓰기 실패</string>
+    <string name="location_accuracy_write_failed">위치 정확도 쓰기 실패</string>
+    <string name="nfc_write_failed">NFC 설정 쓰기 실패</string>
+    <string name="wifi_scan_write_failed">Wi-Fi 스캔 설정 쓰기 실패</string>
+    <string name="ble_scan_write_failed">Bluetooth 스캔 설정 쓰기 실패</string>
+    <string name="ntp_server_error">NTP 서버: %1$s</string>
+    <string name="ntp_server_set">NTP 서버가 설정되었습니다. 적용에 재시작이 필요할 수 있습니다</string>
+    <string name="auto_time_write_failed">자동 시간 / 시간대 설정 실패</string>
+    <string name="agps_error">AGPS: %1$s</string>
+    <string name="adb_error">USB ADB: %1$s</string>
+    <string name="location_mode_error">위치 모드: %1$s</string>
+    <string name="captive_portal_error">포털: %1$s</string>
+    <string name="private_dns_error">개인 DNS: %1$s</string>
+    <string name="dot_hostname_error">DoT 호스트 이름: %1$s</string>
+    <string name="tier_custom_notice">\"사용자 정의\"는 설정을 자동 적용하지 않습니다. 아래 스위치를 수동으로 조절하세요</string>
+    <string name="tier_minimal_notice">\"최소\"는 현재 상태를 유지하며 시스템 설정을 변경하지 않습니다</string>
+    <string name="tier_failed">단계 \"%1$s\"에 항목 실패가 있습니다: %2$s (설명의 adb 명령으로 확인)</string>
+    <string name="tier_applied">단계 \"%1$s\" 적용됨</string>
+    <string name="agps_value_note">(0 = 네트워크 지원 비활성화)</string>
+    <string name="adservices_unreadable">\n현재: 읽을 수 없음 (DeviceConfig API 사용 불가)</string>
+    <string name="stats_disabled">(비활성화됨)</string>
+    <string name="stats_on_recommend_off">(켜짐; 비활성화 권장)</string>
+    <string name="stats_tree_default_note">\n트리 기본값이 true이므로 한 번 끄면 스스로 다시 켜지지 않습니다</string>
+    <string name="logpersistd_empty_note">(비어 있음 / 미설정, 일반적으로 미활성화 의미)</string>
+    <string name="logpersistd_readonly_note">\n(읽기 전용: 디바이스 SEPolicy 추가 필요: %1$s)</string>
+    <string name="location_mode_note"> (0=끔 / 1=기기 전용 / 3=높은 정확도)</string>
+    <string name="ntp_reboot_note">\n참고: 변경 적용에 재시작이 필요할 수 있습니다</string>
+</resources>

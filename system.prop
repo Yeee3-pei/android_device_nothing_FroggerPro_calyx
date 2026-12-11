@@ -1,6 +1,5 @@
 # Debug defaults must live system-side: PRODUCT_PROPERTY_OVERRIDES lands in vendor, the partition swapped out during boot-loop debugging against another vendor image.
 # No persist.sys.usb.config here: the framework owns that property; a foreign value causes adb/MTP re-enumeration fights.
-persist.logd.logpersistd=logcatd
 
 # Panel's backlight map is already perceptual; the HLG curve double-stacks. AOSP BrightnessUtils honors this flag.
 sys.brightness.disable_gamma_conversion=true
